@@ -20,7 +20,7 @@ const demo: { name: string; cuisines: string[]; featured: boolean; fee: number; 
   {
     name: 'Demo Biryani House', cuisines: ['Biryani'], featured: true, fee: 120, min: 500, mins: 35,
     menu: {
-      Biryani: [['Chicken biryani', 420, 'Single plate with raita'], ['Beef biryani', 520, 'Single plate with raita'], ['Family deg', 1850, 'Serves four to five']],
+      Biryani: [['Chicken biryani', 420, 'Single plate with raita'], ['Beef biryani', 520, 'Single plate with raita'], ['Family biryani pot', 1850, 'Serves four to five']],
       Sides: [['Raita', 80, ''], ['Kachumber salad', 100, '']],
     },
   },
