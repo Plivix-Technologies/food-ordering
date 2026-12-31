@@ -14,6 +14,17 @@ export const Orders: CollectionConfig = {
     listSearchableFields: ['code', 'customerName', 'phone'],
   },
   defaultSort: '-createdAt',
+  hooks: {
+    // Remember when each step happened; the commission report counts by delivery date.
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const now = new Date().toISOString()
+        if (data.status === 'confirmed' && originalDoc?.status !== 'confirmed') data.confirmedAt = now
+        if (data.status === 'delivered' && originalDoc?.status !== 'delivered') data.deliveredAt = now
+        return data
+      },
+    ],
+  },
   // Website orders are created on the server after checking them. Nobody can create one through the API.
   access: { read: staff, create: () => false, update: staff, delete: adminOnly },
   fields: [
@@ -30,6 +41,18 @@ export const Orders: CollectionConfig = {
         { label: 'Cancelled', value: 'cancelled' },
       ],
     },
+    locked({
+      name: 'source',
+      type: 'select',
+      required: true,
+      defaultValue: 'web',
+      options: [
+        { label: 'Website', value: 'web' },
+        { label: 'Phone call', value: 'call' },
+      ],
+    }),
+    { name: 'confirmedAt', type: 'date', admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'deliveredAt', type: 'date', index: true, admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
     locked({ name: 'code', type: 'text', required: true, unique: true, label: 'Order number' }),
     locked({ name: 'restaurant', type: 'relationship', relationTo: 'restaurants', required: true, index: true }),
     locked({ name: 'customerName', type: 'text', required: true, label: 'Customer name' }),

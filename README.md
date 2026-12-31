@@ -32,3 +32,7 @@ Delete the demo restaurants. Uploaded pictures are stored in the `media/` folder
 `docker-compose.yml` runs the website and its database. Point a domain at the `app` service on port 3000. The database password and Payload secret are generated on the first start and kept in the `secrets` volume, so back that volume up together with `pgdata` and `media`.
 
 Open `/admin` right after the first deploy and create the admin account: until then, whoever gets there first can create it.
+
+## Order desk
+
+Staff (admin or order agent) open `/agency` to confirm, cancel and close orders and to enter phone orders.

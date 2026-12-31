@@ -1,11 +1,11 @@
 'use server'
 
 import config from '@payload-config'
-import { randomInt, randomUUID } from 'node:crypto'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import { isOpen } from '@/lib/hours'
-import { commissionFor, priceOrder, readCustomer } from '@/lib/order'
+import { priceOrder, readCustomer } from '@/lib/order'
+import { saveOrder } from '@/lib/save-order'
 
 export type PlaceOrderResult = { token: string } | { error: string; field?: string }
 
@@ -20,8 +20,6 @@ function tooMany(key: string, limit: number) {
   recent.set(key, [...times, now])
   return times.length >= limit
 }
-
-const code = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join('')
 
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const data = (input ?? {}) as Record<string, unknown>
@@ -58,25 +56,6 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { error: 'Too many orders in a short time. Wait a few minutes, or call us.' }
   }
 
-  const order = await payload.create({
-    collection: 'orders',
-    data: {
-      status: 'new',
-      code: code(),
-      token: randomUUID(),
-      requestId,
-      restaurant: restaurant.id,
-      customerName: customer.name,
-      phone: customer.phone,
-      address: customer.address,
-      area: customer.area,
-      note: customer.note,
-      items: priced.lines,
-      subtotal: priced.subtotal,
-      deliveryFee: priced.deliveryFee,
-      total: priced.total,
-      commission: commissionFor(restaurant.commissionType, restaurant.commissionValue, priced.subtotal),
-    },
-  })
+  const order = await saveOrder(payload, { restaurant, customer, priced, source: 'web', requestId })
   return { token: order.token }
 }

@@ -138,6 +138,9 @@ export interface UserAuthOperations {
 export interface Order {
   id: number;
   status: 'new' | 'confirmed' | 'delivered' | 'cancelled';
+  source: 'web' | 'call';
+  confirmedAt?: string | null;
+  deliveredAt?: string | null;
   code: string;
   restaurant: number | Restaurant;
   customerName: string;
@@ -382,6 +385,9 @@ export interface PayloadMigration {
  */
 export interface OrdersSelect<T extends boolean = true> {
   status?: T;
+  source?: T;
+  confirmedAt?: T;
+  deliveredAt?: T;
   code?: T;
   restaurant?: T;
   customerName?: T;
