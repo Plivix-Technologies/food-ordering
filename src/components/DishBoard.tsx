@@ -74,7 +74,7 @@ export function DishBoard({ dishes }: { dishes: Dish[] }) {
   const [category, setCategory] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const matching = category ? dishes.filter((d) => d.category === category) : dishes
-  const tab = (on: boolean) => `shrink-0 rounded-full px-7 py-3 text-sm font-bold ${on ? 'bg-red text-white' : 'bg-card2 text-fog hover:text-snow'}`
+  const tab = (on: boolean) => `h-11 shrink-0 rounded-full px-5 text-[15px] ${on ? 'bg-snow font-semibold text-coal' : 'font-medium text-snow/80 hover:bg-white/8 hover:text-snow'}`
   const pick = (name: string) => {
     setCategory(name)
     setLimit(PAGE)
@@ -83,7 +83,7 @@ export function DishBoard({ dishes }: { dishes: Dish[] }) {
   return (
     <section id="menu" aria-labelledby="menu-title" className="scroll-mt-4 pt-14">
       <h2 id="menu-title" className="text-4xl uppercase">Menu</h2>
-      <div className="no-scrollbar mt-5 flex gap-3 overflow-x-auto pb-1">
+      <div className="no-scrollbar mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-2">
         {['', ...categories].map((name) => (
           <button key={name} type="button" aria-pressed={category === name} onClick={() => pick(name)} className={tab(category === name)}>{name || 'All'}</button>
         ))}

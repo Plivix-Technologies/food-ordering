@@ -88,14 +88,14 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
 
   return (
     <>
-      <nav aria-label="Menu categories" className="sticky top-[5.25rem] z-10 bg-coal/95 backdrop-blur">
-        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto border-b border-white/10 px-4 py-3 sm:px-6">
-          <label className="flex shrink-0 items-center gap-2 rounded-full bg-card px-4 py-2 shadow-lg shadow-black/30">
+      <nav aria-label="Menu categories" className="pointer-events-none sticky top-[5.25rem] z-10 mx-auto max-w-7xl px-4 pt-3 sm:px-6">
+        <div className="no-scrollbar pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/12 bg-card/95 p-2 shadow-xl shadow-black/40 backdrop-blur">
+          <label className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-card2 px-4">
             <MagnifyingGlass size={17} aria-hidden />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search menu" aria-label="Search menu" className="w-36 bg-transparent text-sm outline-none" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search menu" aria-label="Search menu" className="w-28 bg-transparent text-sm outline-none sm:w-36" />
           </label>
           {visible.map((s) => (
-            <a key={s.id} href={`#c${s.id}`} className="shrink-0 rounded-full px-4 py-2 font-bold hover:bg-card2">{s.name}</a>
+            <a key={s.id} href={`#c${s.id}`} className="flex h-11 shrink-0 items-center rounded-full px-5 text-[15px] font-medium text-snow/80 hover:bg-white/8 hover:text-snow">{s.name}</a>
           ))}
         </div>
       </nav>
