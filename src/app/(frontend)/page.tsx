@@ -61,7 +61,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     const s = new URLSearchParams(Object.entries({ q, cuisine, open, ...next }).filter(([, v]) => v) as [string, string][])
     return s.size ? `/?${s}#restaurants` : '/#restaurants'
   }
-  const chip = (on: boolean) => `rounded-full px-5 py-2.5 text-sm font-bold ${on ? 'bg-red text-white' : 'bg-card2 text-fog hover:text-snow'}`
+  const chip = (on: boolean) => `flex h-11 items-center rounded-full px-5 text-[15px] ${on ? 'bg-snow font-semibold text-coal' : 'font-medium text-snow/80 hover:bg-white/8 hover:text-snow'}`
 
   return (
     <>
@@ -79,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
               {cuisine ? <input type="hidden" name="cuisine" value={cuisine} /> : null}
             </form>
           </div>
-          <div className="no-scrollbar mt-5 flex gap-3 overflow-x-auto pb-1">
+          <div className="no-scrollbar mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-2">
             {cuisines.map((c) => (
               <Link key={c.id} href={link({ cuisine: cuisine === c.slug ? '' : c.slug || '' })} aria-current={cuisine === c.slug || undefined} className={`shrink-0 ${chip(cuisine === c.slug)}`}>{c.name}</Link>
             ))}
