@@ -10,14 +10,14 @@ export function RestaurantCard({ restaurant: r }: { restaurant: Restaurant }) {
   const open = isOpen(r)
   const cuisines = (r.cuisines || []).flatMap((c) => (typeof c === 'object' ? [c.name] : []))
   return (
-    <Link href={`/restaurant/${r.slug}`} className="group block overflow-hidden rounded-3xl bg-white shadow-soft transition hover:-translate-y-1">
+    <Link href={`/restaurant/${r.slug}`} className="group block overflow-hidden rounded-3xl bg-card shadow-lg shadow-black/30 transition hover:-translate-y-1">
       <div className="relative">
-        <Picture image={picture(r.cover)} fallback={art(...cuisines, r.name)} className={`aspect-[16/10] w-full ${open ? '' : 'grayscale'}`} />
-        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${open ? 'bg-white text-dhania' : 'bg-ink text-white'}`}>{open ? 'Open now' : 'Closed'}</span>
+        <Picture image={picture(r.cover)} fallback={art(...cuisines, r.name)} className={`slate aspect-[16/10] w-full ${open ? '' : 'grayscale'}`} />
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${open ? 'bg-leaf text-white' : 'bg-card2 text-snow'}`}>{open ? 'Open now' : 'Closed'}</span>
       </div>
       <div className="p-5">
-        <h3 className="text-xl font-bold group-hover:text-rust">{r.name}</h3>
-        <p className="text-sm text-muted">{cuisines.join(', ')}</p>
+        <h3 className="text-xl font-bold group-hover:text-flame">{r.name}</h3>
+        <p className="text-sm text-fog">{cuisines.join(', ')}</p>
         <ul className="mt-4 space-y-1.5 text-sm">
           {r.deliveryMinutes ? <li className="flex items-center gap-2"><Clock size={17} aria-hidden />{r.deliveryMinutes} min</li> : null}
           <li className="flex items-center gap-2"><Moped size={17} aria-hidden />{r.deliveryFee ? `${rs(r.deliveryFee)} delivery` : 'Free delivery'}</li>

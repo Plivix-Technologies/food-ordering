@@ -36,7 +36,7 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
     setSaved(stored('delivery-details', {}))
   }, [key])
 
-  if (!cart) return <p className="mt-8 text-muted">Loading your order…</p>
+  if (!cart) return <p className="mt-8 text-fog">Loading your order…</p>
 
   const lines = items.filter((i) => cart[i.id] > 0)
   const subtotal = lines.reduce((sum, i) => sum + i.price * cart[i.id], 0)
@@ -45,7 +45,7 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
   if (lines.length === 0) {
     return (
       <p className="mt-8">
-        Your order is empty. <Link href={`/restaurant/${slug}`} className="font-bold text-rust underline">Add a dish from the menu</Link>.
+        Your order is empty. <Link href={`/restaurant/${slug}`} className="font-bold text-flame underline">Add a dish from the menu</Link>.
       </p>
     )
   }
@@ -83,12 +83,12 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
     }
   }
 
-  const field = 'mt-1 w-full rounded-2xl border bg-white px-4 py-3 outline-none focus:border-ink'
-  const border = (name: string) => (problem?.field === name ? 'border-rust' : 'border-line')
+  const field = 'mt-1 w-full rounded-2xl border bg-card px-4 py-3 outline-none focus:border-white'
+  const border = (name: string) => (problem?.field === name ? 'border-flame' : 'border-white/10')
 
   return (
     <form onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_24rem]">
-      <fieldset className="space-y-4 rounded-3xl bg-white p-6 shadow-soft">
+      <fieldset className="space-y-4 rounded-3xl bg-card p-6 shadow-lg shadow-black/30">
         <legend className="sr-only">Delivery details</legend>
         <h2 className="text-2xl">Delivery details</h2>
         <label className="block font-bold">Your name
@@ -100,21 +100,21 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
         <label className="block font-bold">Delivery address
           <textarea id="address" name="address" rows={3} autoComplete="street-address" required placeholder="House, street, block, city" defaultValue={saved.address} className={`${field} ${border('address')} font-normal`} />
         </label>
-        <label className="block font-bold">Area or nearby landmark <span className="font-normal text-muted">(optional)</span>
-          <input name="area" defaultValue={saved.area} className={`${field} border-line font-normal`} />
+        <label className="block font-bold">Area or nearby landmark <span className="font-normal text-fog">(optional)</span>
+          <input name="area" defaultValue={saved.area} className={`${field} border-white/10 font-normal`} />
         </label>
-        <label className="block font-bold">Note for the restaurant <span className="font-normal text-muted">(optional)</span>
-          <textarea name="note" rows={2} maxLength={300} placeholder="Less spicy, ring the bell twice" className={`${field} border-line font-normal`} />
+        <label className="block font-bold">Note for the restaurant <span className="font-normal text-fog">(optional)</span>
+          <textarea name="note" rows={2} maxLength={300} placeholder="Less spicy, ring the bell twice" className={`${field} border-white/10 font-normal`} />
         </label>
-        <div className="flex items-center gap-3 rounded-2xl bg-cream p-4">
+        <div className="flex items-center gap-3 rounded-2xl bg-card2 p-4">
           <HandCoins size={32} weight="duotone" aria-hidden />
-          <p><span className="block font-bold">Cash on delivery</span><span className="text-sm text-muted">Pay when your food arrives.</span></p>
+          <p><span className="block font-bold">Cash on delivery</span><span className="text-sm text-fog">Pay when your food arrives.</span></p>
         </div>
       </fieldset>
 
-      <aside aria-label="Order summary" className="h-fit rounded-3xl bg-white p-6 shadow-soft lg:sticky lg:top-6">
+      <aside aria-label="Order summary" className="h-fit rounded-3xl bg-card p-6 shadow-lg shadow-black/30 lg:sticky lg:top-6">
         <h2 className="text-2xl">Order summary</h2>
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="mt-4 divide-y divide-white/10">
           {lines.map((i) => (
             <li key={i.id} className="flex items-center gap-3 py-3">
               <Picture image={i.image} fallback={art(i.name, i.section)} className="size-14 shrink-0 rounded-xl" />
@@ -123,13 +123,13 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
             </li>
           ))}
         </ul>
-        <dl className="space-y-2 border-t border-line pt-4">
+        <dl className="space-y-2 border-t border-white/10 pt-4">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{rs(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Delivery fee</dt><dd>{rs(deliveryFee)}</dd></div>
-          <div className="flex justify-between border-t border-line pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(total)}</dd></div>
+          <div className="flex justify-between border-t border-white/10 pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(total)}</dd></div>
         </dl>
-        <p role="alert" className="mt-3 text-sm font-bold text-rust">{problem?.error || blocked}</p>
-        <button type="submit" disabled={sending || Boolean(blocked)} className="mt-3 w-full rounded-full bg-amber py-3.5 font-extrabold hover:bg-amber-deep disabled:bg-cream disabled:text-muted">
+        <p role="alert" className="mt-3 text-sm font-bold text-flame">{problem?.error || blocked}</p>
+        <button type="submit" disabled={sending || Boolean(blocked)} className="mt-3 w-full rounded-full bg-red text-white py-3.5 font-extrabold hover:bg-red-deep disabled:bg-card2 disabled:text-fog">
           {sending ? 'Placing your order…' : 'Place order'}
         </button>
       </aside>

@@ -84,39 +84,39 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
       return next
     })
 
-  const step = 'grid size-8 place-items-center rounded-full hover:bg-cream'
+  const step = 'grid size-8 place-items-center rounded-full hover:bg-card2'
 
   return (
     <>
-      <nav aria-label="Menu categories" className="sticky top-0 z-10 bg-paper/95 backdrop-blur">
-        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto border-b border-line px-4 py-3 sm:px-6">
-          <label className="flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-soft">
+      <nav aria-label="Menu categories" className="sticky top-0 z-10 bg-coal/95 backdrop-blur">
+        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto border-b border-white/10 px-4 py-3 sm:px-6">
+          <label className="flex shrink-0 items-center gap-2 rounded-full bg-card px-4 py-2 shadow-lg shadow-black/30">
             <MagnifyingGlass size={17} aria-hidden />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search menu" aria-label="Search menu" className="w-36 bg-transparent text-sm outline-none" />
           </label>
           {visible.map((s) => (
-            <a key={s.id} href={`#c${s.id}`} className="shrink-0 rounded-full px-4 py-2 font-bold hover:bg-cream">{s.name}</a>
+            <a key={s.id} href={`#c${s.id}`} className="shrink-0 rounded-full px-4 py-2 font-bold hover:bg-card2">{s.name}</a>
           ))}
         </div>
       </nav>
 
       <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_23rem]">
         <div>
-          {visible.length === 0 && <p className="pt-8 text-muted">No dish matches this search.</p>}
+          {visible.length === 0 && <p className="pt-8 text-fog">No dish matches this search.</p>}
           {visible.map((s) => (
             <section key={s.id} id={`c${s.id}`} className="scroll-mt-20 pt-8">
               <h2 className="text-3xl">{s.name}</h2>
               <ul className="mt-4 grid gap-4 md:grid-cols-2">
                 {s.items.map((i) => (
-                  <li key={i.id} className={`flex gap-4 rounded-3xl bg-white p-3 shadow-soft ${i.available ? '' : 'opacity-60'}`}>
+                  <li key={i.id} className={`flex gap-4 rounded-3xl bg-card p-3 shadow-lg shadow-black/30 ${i.available ? '' : 'opacity-60'}`}>
                     <Picture image={i.image} fallback={art(i.name, s.name)} className="size-28 shrink-0 rounded-2xl" />
                     <div className="flex min-w-0 flex-1 flex-col py-1">
                       <h3 className="font-bold leading-snug">{i.name}</h3>
-                      <p className="line-clamp-2 text-sm text-muted">{i.description}</p>
+                      <p className="line-clamp-2 text-sm text-fog">{i.description}</p>
                       <div className="mt-auto flex items-center justify-between pt-2">
                         <span className="text-lg font-extrabold">{rs(i.price)}</span>
                         {i.available ? (
-                          <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add ${i.name}`} className="grid size-10 place-items-center rounded-full bg-amber hover:bg-amber-deep">
+                          <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add ${i.name}`} className="grid size-10 place-items-center rounded-full bg-red text-white hover:bg-red-deep">
                             <Plus size={20} weight="bold" />
                           </button>
                         ) : (
@@ -131,26 +131,26 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
           ))}
         </div>
 
-        <aside ref={cartRef} id="cart" aria-label="Your order" className="h-fit scroll-mt-20 rounded-3xl bg-white p-6 shadow-soft lg:sticky lg:top-20 lg:mt-8 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+        <aside ref={cartRef} id="cart" aria-label="Your order" className="h-fit scroll-mt-20 rounded-3xl bg-card p-6 shadow-lg shadow-black/30 lg:sticky lg:top-20 lg:mt-8 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
           <h2 className="text-2xl">Your order{count ? ` (${count})` : ''}</h2>
           {lines.length === 0 ? (
-            <div className="py-8 text-center text-muted">
-              <ShoppingBag size={44} weight="duotone" className="mx-auto mb-3 text-amber-deep" aria-hidden />
+            <div className="py-8 text-center text-fog">
+              <ShoppingBag size={44} weight="duotone" className="mx-auto mb-3 text-red" aria-hidden />
               Add a dish to start your order.
             </div>
           ) : (
             <>
-              <ul className="mt-4 divide-y divide-line">
+              <ul className="mt-4 divide-y divide-white/10">
                 {lines.map((i) => (
                   <li key={i.id} className="flex gap-3 py-4">
                     <Picture image={i.image} fallback={art(i.name)} className="size-16 shrink-0 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between gap-2">
                         <span className="text-sm font-bold">{i.name}</span>
-                        <button type="button" onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="h-fit text-muted hover:text-ink"><Trash size={18} /></button>
+                        <button type="button" onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="h-fit text-fog hover:text-snow"><Trash size={18} /></button>
                       </div>
                       <p className="text-sm">{rs(i.price)}</p>
-                      <div className="mt-1 inline-flex items-center gap-1 rounded-full border border-line">
+                      <div className="mt-1 inline-flex items-center gap-1 rounded-full border border-white/10">
                         <button type="button" onClick={() => change(i.id, -1)} aria-label={`One less ${i.name}`} className={step}><Minus size={14} weight="bold" /></button>
                         <span className="w-6 text-center text-sm font-bold">{cart[i.id]}</span>
                         <button type="button" onClick={() => change(i.id, 1)} aria-label={`One more ${i.name}`} className={step}><Plus size={14} weight="bold" /></button>
@@ -159,17 +159,17 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                   </li>
                 ))}
               </ul>
-              <dl className="space-y-2 border-t border-line pt-4">
+              <dl className="space-y-2 border-t border-white/10 pt-4">
                 <div className="flex justify-between"><dt>Subtotal</dt><dd>{rs(subtotal)}</dd></div>
                 <div className="flex justify-between"><dt>Delivery fee</dt><dd>{rs(deliveryFee)}</dd></div>
-                <div className="flex justify-between border-t border-line pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(subtotal + deliveryFee)}</dd></div>
+                <div className="flex justify-between border-t border-white/10 pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(subtotal + deliveryFee)}</dd></div>
               </dl>
-              {subtotal < minimumOrder && <p className="mt-3 text-sm text-rust">Add {rs(minimumOrder - subtotal)} more to reach the minimum order.</p>}
-              {!open && <p className="mt-3 text-sm text-rust">This restaurant is closed right now.</p>}
+              {subtotal < minimumOrder && <p className="mt-3 text-sm text-flame">Add {rs(minimumOrder - subtotal)} more to reach the minimum order.</p>}
+              {!open && <p className="mt-3 text-sm text-flame">This restaurant is closed right now.</p>}
               {open && subtotal >= minimumOrder ? (
-                <Link href={`/checkout/${slug}`} className="mt-4 block rounded-full bg-amber py-3.5 text-center font-extrabold hover:bg-amber-deep">Checkout</Link>
+                <Link href={`/checkout/${slug}`} className="mt-4 block rounded-full bg-red text-white py-3.5 text-center font-extrabold hover:bg-red-deep">Checkout</Link>
               ) : (
-                <button type="button" disabled className="mt-4 w-full rounded-full bg-cream py-3 font-bold text-muted">Checkout</button>
+                <button type="button" disabled className="mt-4 w-full rounded-full bg-card2 py-3 font-bold text-fog">Checkout</button>
               )}
             </>
           )}
@@ -177,7 +177,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
       </div>
 
       {count > 0 && !cartInView && (
-        <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-amber px-6 py-4 font-extrabold shadow-soft lg:hidden">
+        <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-red text-white px-6 py-4 font-extrabold shadow-lg shadow-black/30 lg:hidden">
           <span>View order ({count})</span>
           <span>{rs(subtotal + deliveryFee)}</span>
         </a>

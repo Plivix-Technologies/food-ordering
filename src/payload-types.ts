@@ -254,6 +254,7 @@ export interface MenuItem {
   price: number;
   image?: (number | null) | Media;
   available?: boolean | null;
+  showOnHome?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -465,6 +466,7 @@ export interface MenuItemsSelect<T extends boolean = true> {
   price?: T;
   image?: T;
   available?: T;
+  showOnHome?: T;
   updatedAt?: T;
   createdAt?: T;
 }

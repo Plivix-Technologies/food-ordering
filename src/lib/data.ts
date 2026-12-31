@@ -39,8 +39,8 @@ export async function getMenu(slug: string) {
   }
 }
 
-// A few available dishes, taken in turn from each restaurant so one menu does not fill the row.
-export async function getDishes(limit = 8) {
+// Available dishes, taken in turn from each restaurant so one menu does not fill the first row.
+export async function getDishes() {
   const { docs } = await (await client()).find({ collection: 'menu-items', where: { available: { equals: true } }, sort: 'createdAt', ...publicRead })
   const groups = new Map<number, typeof docs>()
   for (const dish of docs) {
@@ -48,8 +48,8 @@ export async function getDishes(limit = 8) {
     groups.set(dish.restaurant.id, [...(groups.get(dish.restaurant.id) || []), dish])
   }
   const picked: typeof docs = []
-  for (let i = 0; picked.length < limit && [...groups.values()].some((g) => g[i]); i++) {
-    for (const g of groups.values()) if (g[i] && picked.length < limit) picked.push(g[i])
+  for (let i = 0; [...groups.values()].some((g) => g[i]); i++) {
+    for (const g of groups.values()) if (g[i]) picked.push(g[i])
   }
   return picked
 }

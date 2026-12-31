@@ -26,5 +26,6 @@ export const MenuItems: CollectionConfig = {
     { name: 'price', type: 'number', required: true, min: 0, label: 'Price (Rs)' },
     { name: 'image', type: 'upload', relationTo: 'media' },
     { name: 'available', type: 'checkbox', defaultValue: true, label: 'Available (untick when sold out)' },
+    { name: 'showOnHome', type: 'checkbox', label: 'Show in the big slider on the home page' },
   ],
 }

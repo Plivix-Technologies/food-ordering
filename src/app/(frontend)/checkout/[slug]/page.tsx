@@ -16,11 +16,11 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <Link href={`/restaurant/${slug}`} className="inline-flex items-center gap-2 font-bold hover:text-rust">
+      <Link href={`/restaurant/${slug}`} className="inline-flex items-center gap-2 font-bold hover:text-flame">
         <ArrowLeft size={18} weight="bold" aria-hidden />Back to the menu
       </Link>
       <h1 className="mt-3 text-4xl sm:text-5xl">Checkout</h1>
-      <p className="mt-1 text-muted">{r.name}</p>
+      <p className="mt-1 text-fog">{r.name}</p>
       <CheckoutForm
         slug={slug}
         restaurantId={r.id}

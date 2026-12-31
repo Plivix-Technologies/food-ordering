@@ -16,19 +16,19 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
 
   return (
     <>
-      <section className="bg-gradient-to-br from-paper via-cream to-[#fbe2ae]">
+      <section className="slate">
         <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-6 md:grid-cols-[1fr_24rem]">
           <div>
             <h1 className="text-4xl sm:text-6xl">{r.name}</h1>
-            <p className="mt-2 text-lg text-muted">{cuisines.join(', ')}</p>
+            <p className="mt-2 text-lg text-fog">{cuisines.join(', ')}</p>
             <ul className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
-              <li className={`rounded-full bg-white px-4 py-2 ${open ? 'text-dhania' : 'text-rust'}`}>{open ? 'Open now' : `Closed, opens at ${r.opensAt}`}</li>
-              {r.deliveryMinutes ? <li className="flex items-center gap-2 rounded-full bg-white px-4 py-2"><Clock size={17} aria-hidden />{r.deliveryMinutes} min</li> : null}
-              <li className="flex items-center gap-2 rounded-full bg-white px-4 py-2"><Moped size={17} aria-hidden />{rs(r.deliveryFee || 0)} delivery</li>
-              <li className="flex items-center gap-2 rounded-full bg-white px-4 py-2"><Receipt size={17} aria-hidden />{rs(r.minimumOrder || 0)} minimum</li>
+              <li className={`rounded-full bg-card px-4 py-2 ${open ? 'text-[#8fd14f]' : 'text-flame'}`}>{open ? 'Open now' : `Closed, opens at ${r.opensAt}`}</li>
+              {r.deliveryMinutes ? <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Clock size={17} aria-hidden />{r.deliveryMinutes} min</li> : null}
+              <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Moped size={17} aria-hidden />{rs(r.deliveryFee || 0)} delivery</li>
+              <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Receipt size={17} aria-hidden />{rs(r.minimumOrder || 0)} minimum</li>
             </ul>
           </div>
-          <Picture image={picture(r.cover)} fallback={art(...cuisines, r.name)} className="aspect-[16/10] w-full rounded-3xl shadow-soft" />
+          <Picture image={picture(r.cover)} fallback={art(...cuisines, r.name)} className="aspect-[16/10] w-full rounded-3xl shadow-lg shadow-black/30" />
         </div>
       </section>
       <Menu

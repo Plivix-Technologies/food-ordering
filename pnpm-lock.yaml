@@ -11,6 +11,9 @@ importers:
       '@fontsource-variable/figtree':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource-variable/montserrat':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@fontsource/caveat':
         specifier: ^6.0.2
         version: 6.0.2
@@ -708,6 +711,9 @@ packages:
 
   '@fontsource-variable/figtree@6.0.1':
     resolution: {integrity: sha512-F85BdAajd8zdEcFGm+98Po8N64bls9ME7SfFD+YJzi983zN0Kzps5r8oiQTqpq5hmOHMVIet4wKMUwpPVtzUiw==}
+
+  '@fontsource-variable/montserrat@6.0.2':
+    resolution: {integrity: sha512-wZyTUO/f89LlCxYGyTeRG51fHI1m8wc6rQHMnxHRZbpndT+3F7jp2gNCYxQXYUixxomFjV4oon7G9ZPRiM1doA==}
 
   '@fontsource/caveat@6.0.2':
     resolution: {integrity: sha512-HMitFJHIMwJNjwGKVQ+zvuMCIL4ldiX1RclYtCjqyAk/XzqnXuDfdOAcS0gCvsialDPJDoL+D6zZ1O2hbUxCCA==}
@@ -3233,6 +3239,8 @@ snapshots:
   '@floating-ui/utils@0.2.13': {}
 
   '@fontsource-variable/figtree@6.0.1': {}
+
+  '@fontsource-variable/montserrat@6.0.2': {}
 
   '@fontsource/caveat@6.0.2': {}
 

@@ -1,4 +1,4 @@
-// Stand-in photos (AI generated), shown only until a real picture is uploaded in the admin panel.
+// Stand-in photos (AI generated, background removed), shown only until a real picture is uploaded in the admin panel.
 // Order matters: the first pattern that matches a name wins.
 const rules: [RegExp, string][] = [
   [/zinger/, 'zinger'], [/burger/, 'burger'], [/fries|chips/, 'fries'], [/pizza/, 'pizza'],
@@ -14,7 +14,7 @@ const rules: [RegExp, string][] = [
 export function art(...names: (string | null | undefined)[]): string {
   for (const name of names) {
     const hit = name && rules.find(([pattern]) => pattern.test(name.toLowerCase()))
-    if (hit) return `/food/${hit[1]}.webp`
+    if (hit) return `/cut/${hit[1]}.webp`
   }
-  return '/food/biryani.webp'
+  return '/cut/biryani.webp'
 }

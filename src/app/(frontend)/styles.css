@@ -2,6 +2,7 @@
 @import '@fontsource/dm-serif-display';
 @import '@fontsource/caveat/600.css';
 @import '@fontsource-variable/figtree';
+@import '@fontsource-variable/montserrat';
 
 @theme {
   --color-amber: #f7ab3d;
@@ -13,6 +14,17 @@
   --color-paper: #fffbf4;
   --color-cream: #fdf0d8;
   --color-line: #f0e3cd;
+  /* Customer website: charcoal with one chilli red. Staff screens keep the light colours above. */
+  --color-coal: #111114;
+  --color-card: #1a1a1f;
+  --color-card2: #26262d;
+  --color-snow: #f5f2ee;
+  --color-fog: #a8a5ae;
+  --color-red: #e01e2b;
+  --color-red-deep: #b0111c;
+  --color-flame: #ff6f66;
+  --color-leaf: #4f8a16;
+  --font-bold-head: 'Montserrat Variable', system-ui, sans-serif;
   --font-display: 'DM Serif Display', Georgia, serif;
   --font-hand: 'Caveat', cursive;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
@@ -23,12 +35,17 @@ html { scroll-behavior: smooth; }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
 h1, h2 { font-family: var(--font-display); }
 :focus-visible { outline: 3px solid var(--color-rust); outline-offset: 2px; }
-/* Fades the edges of the hero photo into the page behind it */
-.hero-photo {
-  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent);
-  mask-composite: intersect;
-}
 .no-scrollbar { scrollbar-width: none; }
+
+body.site { background: var(--color-coal); color: var(--color-snow); color-scheme: dark; }
+.site h1, .site h2 { font-family: var(--font-bold-head); font-weight: 800; letter-spacing: -0.015em; }
+.site :focus-visible { outline-color: var(--color-snow); }
+/* Fine stone grain for the dark bands */
+.slate {
+  background-color: #17171b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.food-shadow { filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.55)); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

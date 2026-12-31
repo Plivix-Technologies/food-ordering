@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const nav = [
   ['Home', '/'],
-  ['Categories', '/#categories'],
+  ['Menu', '/#menu'],
   ['Restaurants', '/#restaurants'],
   ['How it works', '/#how'],
 ]
@@ -23,7 +23,7 @@ const nav = [
 function Logo({ name }: { name: string }) {
   return (
     <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
-      <span className="grid size-10 place-items-center rounded-full bg-amber text-ink"><ForkKnife size={22} weight="fill" aria-hidden /></span>
+      <span className="grid size-10 place-items-center rounded-full bg-red text-white"><ForkKnife size={22} weight="fill" aria-hidden /></span>
       {name}
     </Link>
   )
@@ -33,18 +33,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [home, cuisines] = await Promise.all([getHome(), getCuisines()])
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body>
-        <header className="border-b border-line bg-paper">
+      <body className="site">
+        <header className="border-b border-white/10 bg-coal">
           <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
             <Logo name={home.brandName} />
             <nav aria-label="Main" className="mx-auto hidden gap-8 font-semibold md:flex">
-              {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-rust">{label}</Link>)}
+              {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-flame">{label}</Link>)}
             </nav>
             <div className="ml-auto flex items-center gap-1 md:ml-0">
-              <Link href="/#search" aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-cream"><MagnifyingGlass size={24} /></Link>
+              <Link href="/#search" aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-card2"><MagnifyingGlass size={24} /></Link>
               <CartButton />
               {home.orderPhone ? (
-                <a href={`tel:${home.orderPhone}`} className="ml-2 flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white">
+                <a href={`tel:${home.orderPhone}`} className="ml-2 flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-sm font-bold hover:border-white">
                   <Phone size={18} weight="fill" aria-hidden /><span className="hidden sm:inline">{home.orderPhone}</span><span className="sm:hidden">Call</span>
                 </a>
               ) : null}
@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main>{children}</main>
-        <footer className="mt-20 bg-ink text-white">
+        <footer className="border-t border-white/10 bg-[#0d0d10] text-snow">
           <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
             <div>
               <Logo name={home.brandName} />
@@ -61,13 +61,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div>
               <h3 className="font-bold">Explore</h3>
               <ul className="mt-3 space-y-2 text-white/70">
-                {nav.map(([label, href]) => <li key={href}><Link href={href} className="hover:text-amber">{label}</Link></li>)}
+                {nav.map(([label, href]) => <li key={href}><Link href={href} className="hover:text-flame">{label}</Link></li>)}
               </ul>
             </div>
             <div>
-              <h3 className="font-bold">Categories</h3>
+              <h3 className="font-bold">Cuisines</h3>
               <ul className="mt-3 space-y-2 text-white/70">
-                {cuisines.slice(0, 6).map((c) => <li key={c.id}><Link href={`/?cuisine=${c.slug}#restaurants`} className="hover:text-amber">{c.name}</Link></li>)}
+                {cuisines.slice(0, 6).map((c) => <li key={c.id}><Link href={`/?cuisine=${c.slug}#restaurants`} className="hover:text-flame">{c.name}</Link></li>)}
               </ul>
             </div>
             <div>

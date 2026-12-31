@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource-variable/montserrat": "^6.0.2",
     "@fontsource/caveat": "^6.0.2",
     "@fontsource/dm-serif-display": "^6.0.1",
     "@payloadcms/db-postgres": "3.97.0",

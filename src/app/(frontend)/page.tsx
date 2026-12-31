@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, HandCoins, MagnifyingGlass, Moped, Storefront, UserCircle } from '@phosphor-icons/react/dist/ssr'
+import { HandCoins, MagnifyingGlass, Moped, UserCircle } from '@phosphor-icons/react/dist/ssr'
+import { DishBoard, type Dish } from '@/components/DishBoard'
+import { HeroSlider, type Slide } from '@/components/HeroSlider'
 import { Picture } from '@/components/Picture'
 import { RestaurantCard } from '@/components/RestaurantCard'
 import { art } from '@/lib/art'
@@ -7,22 +9,6 @@ import { getCuisines, getDishes, getHome, getRestaurants, picture, rs } from '@/
 import { isOpen } from '@/lib/hours'
 
 type Params = { q?: string; cuisine?: string; open?: string }
-
-/* eslint-disable @next/next/no-img-element */
-function HeroArt() {
-  return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[40rem]">
-      <img src="/food/hero.webp" alt="" className="hero-photo w-full" />
-      <p className="absolute left-[38%] top-[4%] -rotate-6 font-hand text-3xl leading-none">Fresh &amp; tasty</p>
-    </div>
-  )
-}
-
-const steps = [
-  [Storefront, 'Pick a restaurant', 'Open any menu and add the dishes you want.'],
-  [UserCircle, 'Tell us where', 'Your name, phone number and address. No account needed.'],
-  [HandCoins, 'Pay on delivery', 'The restaurant brings your food and you pay in cash.'],
-] as const
 
 export default async function Home({ searchParams }: { searchParams: Promise<Params> }) {
   const { q = '', cuisine = '', open = '' } = await searchParams
@@ -39,117 +25,101 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     .sort((a, b) => Number(b.featured) - Number(a.featured))
   const banner = picture(home.bannerImage)
   const promo = picture(home.promoImage)
+  const cards: (Dish & { featured: boolean; amount: number })[] = dishes.flatMap((d) => {
+    const r = typeof d.restaurant === 'object' ? d.restaurant : null
+    const category = typeof d.category === 'object' ? d.category.name : ''
+    if (!r) return []
+    return [{
+      id: d.id,
+      name: d.name,
+      description: d.description || '',
+      price: rs(d.price),
+      amount: d.price,
+      featured: Boolean(d.showOnHome),
+      category,
+      restaurant: { id: r.id, name: r.name, slug: r.slug || '' },
+      image: picture(d.image),
+      fallback: art(d.name, category),
+    }]
+  })
+  // The dishes ticked in the admin panel; until one is ticked, the dearest of each restaurant's first dishes.
+  const ticked = cards.filter((d) => d.featured)
+  const featured = (ticked.length ? ticked : cards.slice(0, 9).sort((x, y) => y.amount - x.amount)).slice(0, ticked.length ? 6 : 3)
+  const slides: Slide[] = [
+    { title: home.headline, text: home.intro || '', image: banner, fallback: '/cut/hero.webp', primary: ['See the menu', '#menu'], secondary: ['Restaurants', '#restaurants'] },
+    ...featured.map((d): Slide => ({
+      title: d.name,
+      text: d.description || `From ${d.restaurant.name}`,
+      image: d.image,
+      fallback: d.fallback,
+      price: d.price,
+      primary: ['Order now', `/restaurant/${d.restaurant.slug}`],
+      secondary: ['See the menu', '#menu'],
+    })),
+  ]
   const link = (next: Params) => {
     const s = new URLSearchParams(Object.entries({ q, cuisine, open, ...next }).filter(([, v]) => v) as [string, string][])
     return s.size ? `/?${s}#restaurants` : '/#restaurants'
   }
-  const chip = (on: boolean) => `rounded-full border px-5 py-2 text-sm font-bold ${on ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'}`
+  const chip = (on: boolean) => `rounded-full px-5 py-2.5 text-sm font-bold ${on ? 'bg-red text-white' : 'bg-card2 text-fog hover:text-snow'}`
 
   return (
     <>
-      {!filtering && (
-        <section className="bg-gradient-to-br from-paper via-cream to-[#fbe2ae]">
-          <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:py-14">
-            <div>
-              <h1 className="max-w-xl text-5xl leading-[1.04] sm:text-7xl">{home.headline}</h1>
-              <p className="mt-5 max-w-md text-lg text-muted">{home.intro}</p>
-              <form id="search" action="/" role="search" className="mt-8 flex max-w-lg scroll-mt-24 items-center gap-3 rounded-full bg-white p-2 pl-5 shadow-soft">
-                <MagnifyingGlass size={22} aria-hidden />
-                <input name="q" aria-label="Search restaurants" placeholder="Search restaurants" className="w-full bg-transparent py-2 outline-none" />
-                <button aria-label="Search" className="grid size-12 shrink-0 place-items-center rounded-full bg-amber hover:bg-amber-deep"><ArrowRight size={22} weight="bold" /></button>
-              </form>
-              <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm font-semibold">
-                <li className="flex items-center gap-2"><Moped size={26} weight="duotone" aria-hidden />Delivered by the restaurant</li>
-                <li className="flex items-center gap-2"><HandCoins size={26} weight="duotone" aria-hidden />Cash on delivery</li>
-                <li className="flex items-center gap-2"><UserCircle size={26} weight="duotone" aria-hidden />No account needed</li>
-              </ul>
-            </div>
-            {banner ? <Picture image={banner} fallback="/food/hero.webp" className="aspect-[4/3] w-full rounded-[2.5rem] shadow-soft" /> : <HeroArt />}
+      {!filtering && <HeroSlider slides={slides} />}
+
+      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        {!filtering && cards.length > 0 && <DishBoard dishes={cards} />}
+
+        <section id="restaurants" aria-labelledby="all-title" className="scroll-mt-4 pt-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="all-title" className="text-4xl uppercase">{filtering ? 'Results' : 'Restaurants'}</h2>
+            <form id="search" action="/#restaurants" role="search" className="flex w-full scroll-mt-24 items-center gap-2 rounded-full bg-card2 px-4 sm:w-80">
+              <MagnifyingGlass size={20} aria-hidden />
+              <input name="q" defaultValue={q} aria-label="Search restaurants" placeholder="Search restaurants" className="w-full bg-transparent py-3 outline-none" />
+              {cuisine ? <input type="hidden" name="cuisine" value={cuisine} /> : null}
+            </form>
           </div>
-        </section>
-      )}
-
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <section id="categories" aria-label="Categories" className="scroll-mt-4 pt-10">
-          <ul className="no-scrollbar flex gap-5 overflow-x-auto pb-3 lg:justify-between">
+          <div className="no-scrollbar mt-5 flex gap-3 overflow-x-auto pb-1">
             {cuisines.map((c) => (
-              <li key={c.id} className="shrink-0">
-                <Link href={link({ cuisine: cuisine === c.slug ? '' : c.slug || '' })} aria-current={cuisine === c.slug || undefined} className="group block w-32 text-center">
-                  <Picture image={picture(c.image)} fallback={art(c.name)} className={`mx-auto size-28 rounded-full ring-4 transition group-hover:scale-105 ${cuisine === c.slug ? 'ring-amber' : 'ring-transparent'}`} />
-                  <span className="mt-3 block font-bold">{c.name}</span>
-                </Link>
-              </li>
+              <Link key={c.id} href={link({ cuisine: cuisine === c.slug ? '' : c.slug || '' })} aria-current={cuisine === c.slug || undefined} className={`shrink-0 ${chip(cuisine === c.slug)}`}>{c.name}</Link>
             ))}
-          </ul>
-        </section>
-
-        {!filtering && dishes.length > 0 && (
-          <section aria-labelledby="dishes" className="pt-14">
-            <h2 id="dishes" className="text-4xl">Dishes to try</h2>
-            <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {dishes.map((d) => {
-                const r = typeof d.restaurant === 'object' ? d.restaurant : null
-                if (!r) return null
-                return (
-                  <li key={d.id}>
-                    <Link href={`/restaurant/${r.slug}`} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-soft transition hover:-translate-y-1">
-                      <Picture image={picture(d.image)} fallback={art(d.name)} className="aspect-[4/3] w-full" />
-                      <span className="flex grow flex-col p-4">
-                        <span className="font-bold leading-snug group-hover:text-rust">{d.name}</span>
-                        <span className="text-sm text-muted">{r.name}</span>
-                        <span className="mt-auto flex items-center justify-between pt-3">
-                          <span className="text-lg font-extrabold">{rs(d.price)}</span>
-                          <span aria-hidden className="grid size-9 place-items-center rounded-full bg-amber"><ArrowRight size={18} weight="bold" /></span>
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        )}
-
-        <section id="restaurants" aria-labelledby="all-title" className="scroll-mt-4 pt-14">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="all-title" className="text-4xl">{filtering ? 'Results' : 'Restaurants'}</h2>
-            <div className="flex gap-2">
-              <Link href={link({ open: open ? '' : '1' })} className={chip(Boolean(open))}>Open now</Link>
-              {filtering && <Link href="/#restaurants" className={chip(false)}>Clear filters</Link>}
-            </div>
+            <Link href={link({ open: open ? '' : '1' })} className={`shrink-0 ${chip(Boolean(open))}`}>Open now</Link>
+            {filtering && <Link href="/#restaurants" className={`shrink-0 ${chip(false)}`}>Clear filters</Link>}
           </div>
           {shown.length === 0 ? (
-            <p className="mt-6 text-muted">No restaurant matches this. Clear the filters to see all of them.</p>
+            <p className="mt-6 text-fog">No restaurant matches this. Clear the filters to see all of them.</p>
           ) : (
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((r) => <RestaurantCard key={r.id} restaurant={r} />)}
             </div>
           )}
         </section>
-
-        {home.promoTitle && (
-          <section className="mt-16 grid items-center gap-6 overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-cream to-[#fbd791] p-8 sm:p-12 md:grid-cols-[1.2fr_1fr]">
-            <div>
-              <h2 className="max-w-md text-4xl sm:text-5xl">{home.promoTitle}</h2>
-              <p className="mt-4 max-w-sm text-lg text-muted">{home.promoText}</p>
-              <a href="#restaurants" className="mt-6 inline-flex rounded-full bg-amber px-7 py-3 font-bold hover:bg-amber-deep">Order now</a>
-            </div>
-            <Picture image={promo} fallback="/food/salad.webp" className="aspect-[4/3] w-full rounded-3xl" />
-          </section>
-        )}
-
-        <section id="how" aria-labelledby="how-title" className="scroll-mt-4 pt-16">
-          <h2 id="how-title" className="text-4xl">How it works</h2>
-          <ol className="mt-6 grid gap-6 md:grid-cols-3">
-            {steps.map(([Icon, title, text]) => (
-              <li key={title} className="flex gap-4 rounded-3xl bg-cream p-6">
-                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-white"><Icon size={28} weight="duotone" aria-hidden /></span>
-                <span><span className="block text-lg font-bold">{title}</span><span className="text-muted">{text}</span></span>
-              </li>
-            ))}
-          </ol>
-        </section>
       </div>
+
+      {home.promoTitle && (
+        <section id="how" aria-labelledby="promo-title" className="slate scroll-mt-4">
+          <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr]">
+            <div>
+              <h2 id="promo-title" className="max-w-lg text-4xl sm:text-5xl">{home.promoTitle}</h2>
+              <p className="mt-4 max-w-md text-lg text-fog">{home.promoText}</p>
+              <ul className="mt-8 grid gap-5 sm:grid-cols-3">
+                {([
+                  [Moped, 'Restaurant delivery', 'Your food comes straight from the kitchen.'],
+                  [HandCoins, 'Cash on delivery', 'Pay when it arrives at your door.'],
+                  [UserCircle, 'No account', 'Just your name, phone and address.'],
+                ] as const).map(([Icon, title, text]) => (
+                  <li key={title}>
+                    <span className="grid size-14 place-items-center rounded-full bg-red text-white"><Icon size={28} weight="fill" aria-hidden /></span>
+                    <span className="mt-3 block font-bold">{title}</span>
+                    <span className="text-sm text-fog">{text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Picture image={promo} fallback="/cut/karahi.webp" className="h-64 w-full rounded-3xl sm:h-96" />
+          </div>
+        </section>
+      )}
     </>
   )
 }

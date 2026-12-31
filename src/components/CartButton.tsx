@@ -23,9 +23,9 @@ export function CartButton() {
 
   const count = cart?.count || 0
   return (
-    <Link href={count ? `/restaurant/${cart!.slug}#cart` : '/#restaurants'} aria-label={`Your order, ${count} items`} className="relative grid size-11 place-items-center rounded-full hover:bg-cream">
+    <Link href={count ? `/restaurant/${cart!.slug}#cart` : '/#restaurants'} aria-label={`Your order, ${count} items`} className="relative grid size-11 place-items-center rounded-full hover:bg-card2">
       <ShoppingCart size={24} />
-      {count > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-amber px-1 text-xs font-bold">{count}</span>}
+      {count > 0 && <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-red px-1 text-xs font-bold text-white">{count}</span>}
     </Link>
   )
 }

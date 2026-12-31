@@ -1,0 +1,101 @@
+'use client'
+
+import { Check, Minus, Plus, ShoppingCart } from '@phosphor-icons/react'
+import Link from 'next/link'
+import { useState } from 'react'
+import { Picture } from './Picture'
+
+export type Dish = {
+  id: number
+  name: string
+  description: string
+  price: string
+  category: string
+  restaurant: { id: number; name: string; slug: string }
+  image: { src: string; alt: string } | null
+  fallback: string
+}
+
+const PAGE = 8
+
+/* Adds to the same saved order the restaurant page uses. */
+function addToCart(dish: Dish, quantity: number) {
+  try {
+    const key = `cart-${dish.restaurant.id}`
+    const cart: Record<number, number> = JSON.parse(localStorage.getItem(key) || '{}')
+    cart[dish.id] = Math.min(50, (cart[dish.id] || 0) + quantity)
+    localStorage.setItem(key, JSON.stringify(cart))
+    localStorage.setItem('last-cart', JSON.stringify({ slug: dish.restaurant.slug, count: Object.values(cart).reduce((a, b) => a + b, 0) }))
+    window.dispatchEvent(new Event('cart-change'))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function Card({ dish }: { dish: Dish }) {
+  const [quantity, setQuantity] = useState(1)
+  const [added, setAdded] = useState(false)
+  const href = `/restaurant/${dish.restaurant.slug}`
+  const step = 'grid size-8 place-items-center rounded-full hover:bg-white/10'
+
+  const add = () => {
+    // Without storage the order cannot be kept here, so open the menu instead.
+    if (!addToCart(dish, quantity)) return window.location.assign(href)
+    setAdded(true)
+    setQuantity(1)
+    setTimeout(() => setAdded(false), 1800)
+  }
+
+  return (
+    <li className="flex flex-col rounded-2xl bg-card p-3 sm:p-5">
+      <p className="text-lg font-extrabold">{dish.price}</p>
+      <Picture image={dish.image} fallback={dish.fallback} className="my-3 h-28 w-full rounded-xl sm:h-40" />
+      <h3 className="font-bold leading-snug"><Link href={href} className="hover:text-flame">{dish.name}</Link></h3>
+      <p className="text-sm text-flame">{dish.restaurant.name}</p>
+      <p className="mt-1 line-clamp-2 text-sm text-fog">{dish.description}</p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+        <span className="flex items-center rounded-full bg-card2">
+          <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label={`One less ${dish.name}`} className={step}><Minus size={13} weight="bold" /></button>
+          <span className="w-5 text-center text-sm font-bold">{quantity}</span>
+          <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} aria-label={`One more ${dish.name}`} className={step}><Plus size={13} weight="bold" /></button>
+        </span>
+        <button type="button" onClick={add} aria-label={`Add ${dish.name} to your order`} className="grid h-9 w-12 place-items-center rounded-full bg-leaf text-white hover:brightness-110">
+          {added ? <Check size={18} weight="bold" /> : <ShoppingCart size={18} weight="bold" />}
+        </button>
+      </div>
+      <p role="status" className="sr-only">{added ? `${dish.name} added to your order` : ''}</p>
+    </li>
+  )
+}
+
+export function DishBoard({ dishes }: { dishes: Dish[] }) {
+  const categories = [...new Set(dishes.map((d) => d.category))]
+  const [category, setCategory] = useState('')
+  const [limit, setLimit] = useState(PAGE)
+  const matching = category ? dishes.filter((d) => d.category === category) : dishes
+  const tab = (on: boolean) => `shrink-0 rounded-full px-7 py-3 text-sm font-bold ${on ? 'bg-red text-white' : 'bg-card2 text-fog hover:text-snow'}`
+  const pick = (name: string) => {
+    setCategory(name)
+    setLimit(PAGE)
+  }
+
+  return (
+    <section id="menu" aria-labelledby="menu-title" className="scroll-mt-4 pt-14">
+      <h2 id="menu-title" className="text-4xl uppercase">Menu</h2>
+      <div className="no-scrollbar mt-5 flex gap-3 overflow-x-auto pb-1">
+        {['', ...categories].map((name) => (
+          <button key={name} type="button" aria-pressed={category === name} onClick={() => pick(name)} className={tab(category === name)}>{name || 'All'}</button>
+        ))}
+      </div>
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {matching.slice(0, limit).map((d) => <Card key={d.id} dish={d} />)}
+      </ul>
+      {matching.length > limit && (
+        <p className="mt-8 text-center">
+          <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="rounded-full border border-white/30 px-8 py-3 text-sm font-bold hover:border-white">Show more</button>
+        </p>
+      )}
+    </section>
+  )
+}
