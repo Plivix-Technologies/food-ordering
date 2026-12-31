@@ -17,16 +17,16 @@ export function Shell({ title, subtitle, nav, who, signOut, children }: { title:
           <form action={signOut}><button aria-label="Sign out" title="Sign out" className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-white/10"><SignOut size={18} /></button></form>
         </div>
       </aside>
-      <main className="min-h-screen min-w-0 flex-1 rounded-t-2xl bg-page p-4 sm:p-8 md:min-h-[calc(100vh-1rem)] md:rounded-2xl">{children}</main>
+      <main className="min-h-screen min-w-0 flex-1 rounded-t-2xl bg-page p-4 sm:p-5 md:min-h-[calc(100vh-1rem)] md:rounded-2xl">{children}</main>
     </div>
   )
 }
 
 export function PageHead({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {note ? <p className="mt-1 text-sm text-muted">{note}</p> : null}
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>

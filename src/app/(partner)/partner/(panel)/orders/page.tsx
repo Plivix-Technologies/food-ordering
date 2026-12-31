@@ -1,60 +1,62 @@
 import { Printer } from '@phosphor-icons/react/dist/ssr'
 import { OrderAlert } from '@/components/orders/OrderAlert'
+import { OrderRow } from '@/components/orders/OrderRow'
+import { Pager, Tabs } from '@/components/panel/List'
 import { PageHead } from '@/components/panel/Shell'
-import { TIME_ZONE } from '@/lib/hours'
-import { gbp } from '@/lib/money'
+import type { Status } from '@/lib/flow'
+import { formId } from '@/lib/forms'
+import { kitchenAlert, orderList } from '@/lib/order-list'
 import { requirePartner } from '@/lib/partner'
-import { kitchenOrders } from '@/lib/partner-orders'
 import { keepSignedIn } from '../../actions'
 
-const time = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit', hour12: true })
-type Order = Awaited<ReturnType<typeof kitchenOrders>>['active'][number]
+const tabs: { status: Status; label: string }[] = [
+  { status: 'confirmed', label: 'To deliver' },
+  { status: 'delivered', label: 'Delivered' },
+  { status: 'cancelled', label: 'Cancelled' },
+]
 
-function Card({ order }: { order: Order }) {
-  return (
-    <li className="card flex flex-col">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-xl font-semibold">{order.code}</h3>
-        <span className="text-sm text-muted">{time.format(order.confirmedAt || order.createdAt)}</span>
-      </div>
-      <ul className="mt-3 text-lg">
-        {order.items.map((i) => (
-          <li key={i.itemId} className="flex gap-2"><strong>{i.quantity} ×</strong>{i.name}</li>
-        ))}
-      </ul>
-      {order.note ? <p className="mt-2 rounded-xl bg-tint p-3 font-semibold">Note: {order.note}</p> : null}
-      <p className="mt-3 text-sm text-muted">{order.customerName}, {order.phone}<br />{order.address}, {order.postcode}</p>
-      <p className="mt-2 flex justify-between text-lg font-semibold"><span>Collect in cash</span><span>{gbp(order.total)}</span></p>
-      <a href={`/partner/receipt/${order.id}`} target="_blank" rel="noopener" className="btn btn-brand mt-4"><Printer size={18} aria-hidden />Print receipt</a>
-    </li>
-  )
-}
-
-export default async function Orders() {
+export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; page?: string }> }) {
   const { restaurant } = await requirePartner()
-  const { active, delivered, stopped } = await kitchenOrders(restaurant.id)
-  // Ring for a newly confirmed order, and also for a cancellation the kitchen must hear about.
-  const newest = Math.max(0, ...active.map((o) => +(o.confirmedAt || o.createdAt)), ...stopped.map((o) => +o.updatedAt))
+  const params = await searchParams
+  const status = tabs.find((t) => t.status === params.status)?.status ?? 'confirmed'
+  const q = String(params.q ?? '').trim().slice(0, 60)
+  const [{ rows, total, page, pages }, alert] = await Promise.all([
+    orderList({ status, restaurantId: restaurant.id, q, page: formId(params.page ?? null) || 1, kitchen: true }),
+    kitchenAlert(restaurant.id),
+  ])
+  const href = (s: Status, p = 1) => `/partner/orders?${new URLSearchParams({ status: s, ...(q ? { q } : {}), ...(p > 1 ? { page: String(p) } : {}) })}`
 
   return (
     <>
-      <PageHead title="Orders" note="This screen updates by itself." />
-      <OrderAlert waiting={active.length} newest={newest} idleTitle="Restaurant orders" remind={false} keepAlive={keepSignedIn} />
+      <PageHead title="Orders" note="This screen updates by itself.">
+        <OrderAlert waiting={alert.waiting} newest={alert.newest} idleTitle="Restaurant orders" remind={false} keepAlive={keepSignedIn} />
+      </PageHead>
 
-      {stopped.length > 0 && (
-        <p role="alert" className="mb-5 rounded-2xl bg-brand p-4 text-lg font-semibold text-white">Cancelled, do not prepare: {stopped.map((o) => o.code).join(', ')}</p>
+      {alert.stopped.length > 0 && (
+        <p role="alert" className="mb-3 rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">Cancelled, do not prepare: {alert.stopped.join(', ')}</p>
       )}
 
-      <h2 className="text-lg font-semibold">To prepare and deliver ({active.length})</h2>
-      {active.length === 0 && <p className="card mt-3 text-center text-muted">No confirmed orders right now.</p>}
-      <ul className="mt-3 grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">{active.map((o) => <Card key={o.id} order={o} />)}</ul>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <Tabs label="Order status" items={tabs.map((t) => ({ label: t.label, href: href(t.status), count: total(t.status), on: t.status === status, alert: t.status === 'confirmed' }))} />
+        <form className="flex gap-2">
+          <input type="hidden" name="status" value={status} />
+          <input key={q} name="q" defaultValue={q} placeholder="Code, name, phone or postcode" aria-label="Search orders" className="input !mt-0 !min-h-9 sm:!w-64" />
+          <button className="btn h-9">Search</button>
+        </form>
+      </div>
 
-      {delivered.length > 0 && (
-        <>
-          <h2 className="mt-10 text-lg font-semibold">Delivered in the last 24 hours ({delivered.length})</h2>
-          <ul className="mt-3 grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">{delivered.map((o) => <Card key={o.id} order={o} />)}</ul>
-        </>
+      {rows.length === 0 ? (
+        <p className="card text-center text-muted">No orders here.</p>
+      ) : (
+        <ul className="card !p-0">
+          {rows.map((o) => (
+            <OrderRow key={o.id} order={o}>
+              <a href={`/partner/receipt/${o.id}`} target="_blank" rel="noopener" className={`btn h-9 ${o.status === 'confirmed' ? 'btn-brand' : ''}`}><Printer size={16} aria-hidden />Print</a>
+            </OrderRow>
+          ))}
+        </ul>
       )}
+      <Pager page={page} pages={pages} total={total(status)} href={(p) => href(status, p)} />
     </>
   )
 }

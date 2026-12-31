@@ -67,9 +67,9 @@ export function OrderAlert({ waiting, newest, idleTitle = 'Orders', remind = tru
   }
 
   return (
-    <button type="button" onClick={toggle} className={`mb-4 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 font-bold ${sound ? 'bg-tint' : 'bg-side text-white'}`}>
-      {sound ? <BellRinging size={20} weight="fill" aria-hidden /> : <BellSlash size={20} aria-hidden />}
-      {sound ? 'Sound is on for new orders. Click to turn off.' : 'Click to turn on the sound for new orders'}
+    <button type="button" onClick={toggle} title={sound ? 'Click to turn the sound off' : 'Click to turn on the sound for new orders'} className={`btn h-9 ${sound ? '!bg-tint' : '!border-side !bg-side text-white'}`}>
+      {sound ? <BellRinging size={16} weight="fill" aria-hidden /> : <BellSlash size={16} aria-hidden />}
+      {sound ? 'Sound on' : 'Turn on sound'}
     </button>
   )
 }
