@@ -1,6 +1,7 @@
 'use client'
 
 import { MagnifyingGlass, Minus, Plus, ShoppingBag, Trash } from '@phosphor-icons/react'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { art } from '@/lib/art'
 import { Picture } from './Picture'
@@ -165,7 +166,11 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
               </dl>
               {subtotal < minimumOrder && <p className="mt-3 text-sm text-rust">Add {rs(minimumOrder - subtotal)} more to reach the minimum order.</p>}
               {!open && <p className="mt-3 text-sm text-rust">This restaurant is closed right now.</p>}
-              <button type="button" disabled className="mt-4 w-full rounded-full bg-cream py-3 font-bold text-muted">Checkout is coming next</button>
+              {open && subtotal >= minimumOrder ? (
+                <Link href={`/checkout/${slug}`} className="mt-4 block rounded-full bg-amber py-3.5 text-center font-extrabold hover:bg-amber-deep">Checkout</Link>
+              ) : (
+                <button type="button" disabled className="mt-4 w-full rounded-full bg-cream py-3 font-bold text-muted">Checkout</button>
+              )}
             </>
           )}
         </aside>

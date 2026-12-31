@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    orders: Order;
     restaurants: Restaurant;
     categories: Category;
     'menu-items': MenuItem;
@@ -80,6 +81,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     restaurants: RestaurantsSelect<false> | RestaurantsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
@@ -128,6 +130,36 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  status: 'new' | 'confirmed' | 'delivered' | 'cancelled';
+  code: string;
+  restaurant: number | Restaurant;
+  customerName: string;
+  phone: string;
+  address: string;
+  area?: string | null;
+  note?: string | null;
+  items: {
+    name: string;
+    quantity: number;
+    price: number;
+    itemId?: number | null;
+    id?: string | null;
+  }[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  commission: number;
+  token: string;
+  requestId: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -275,6 +307,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
         relationTo: 'restaurants';
         value: number | Restaurant;
       } | null)
@@ -339,6 +375,37 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  status?: T;
+  code?: T;
+  restaurant?: T;
+  customerName?: T;
+  phone?: T;
+  address?: T;
+  area?: T;
+  note?: T;
+  items?:
+    | T
+    | {
+        name?: T;
+        quantity?: T;
+        price?: T;
+        itemId?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  deliveryFee?: T;
+  total?: T;
+  commission?: T;
+  token?: T;
+  requestId?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

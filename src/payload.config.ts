@@ -9,6 +9,7 @@ import { Categories } from './collections/Categories'
 import { Cuisines } from './collections/Cuisines'
 import { Media } from './collections/Media'
 import { MenuItems } from './collections/MenuItems'
+import { Orders } from './collections/Orders'
 import { Restaurants } from './collections/Restaurants'
 import { Users } from './collections/Users'
 import { HomePage } from './globals/HomePage'
@@ -18,7 +19,7 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: { user: Users.slug, avatar: 'default', importMap: { baseDir: path.resolve(dirname) } },
-  collections: [Restaurants, Categories, MenuItems, Cuisines, Media, Users],
+  collections: [Orders, Restaurants, Categories, MenuItems, Cuisines, Media, Users],
   globals: [HomePage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
