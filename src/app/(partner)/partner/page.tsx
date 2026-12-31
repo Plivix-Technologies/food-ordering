@@ -6,6 +6,7 @@ import { LogoutButton } from '@/components/partner/LogoutButton'
 import { rs } from '@/lib/data'
 import { TIME_ZONE } from '@/lib/hours'
 import { getPartner } from '@/lib/partner'
+import { keepSignedIn } from './actions'
 import type { Order } from '@/payload-types'
 
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: 'numeric', minute: '2-digit', hour12: true })
@@ -68,7 +69,7 @@ export default async function PartnerScreen() {
         <LogoutButton />
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <OrderAlert waiting={active.totalDocs} newest={newest} idleTitle="Restaurant orders" remind={false} />
+        <OrderAlert waiting={active.totalDocs} newest={newest} idleTitle="Restaurant orders" remind={false} keepAlive={keepSignedIn} />
 
         {stopped.docs.length > 0 && (
           <p role="alert" className="mb-5 rounded-2xl bg-rust p-4 text-lg font-extrabold text-white">

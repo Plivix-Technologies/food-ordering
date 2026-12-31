@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
+import { signIn } from '@/app/(partner)/partner/actions'
 
 export function LoginForm() {
   const router = useRouter()
@@ -10,16 +11,13 @@ export function LoginForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const form = event.currentTarget
     setSending(true)
     setError('')
     try {
-      const response = await fetch('/api/users/login', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))),
-      })
-      if (response.ok) router.refresh()
-      else setError('Wrong email or password.')
+      const failed = await signIn(new FormData(form))
+      if (failed) setError(failed)
+      else router.refresh()
     } catch {
       setError('Could not sign in. Check your internet connection.')
     }

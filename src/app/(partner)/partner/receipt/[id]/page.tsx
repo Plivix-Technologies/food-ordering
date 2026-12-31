@@ -1,5 +1,4 @@
 import { notFound, redirect } from 'next/navigation'
-import { isStaff } from '@/access'
 import { PrintOnOpen } from '@/components/partner/PrintOnOpen'
 import { getHome, rs } from '@/lib/data'
 import { TIME_ZONE } from '@/lib/hours'
@@ -11,13 +10,13 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
   const id = Number((await params).id)
   const { payload, user, restaurantId } = await getPartner()
   if (!user) redirect('/partner')
-  if (!Number.isInteger(id) || (!restaurantId && !isStaff(user))) notFound()
+  if (!Number.isInteger(id) || !restaurantId) notFound()
 
   const order = await payload.findByID({ collection: 'orders', id, depth: 1, disableErrors: true })
   const restaurant = order && typeof order.restaurant === 'object' ? order.restaurant : null
   // A restaurant prints only its own orders, and only once the agency has confirmed them.
   if (!order || !restaurant) notFound()
-  if (!isStaff(user) && (restaurant.id !== restaurantId || !['confirmed', 'delivered'].includes(order.status))) notFound()
+  if (restaurant.id !== restaurantId || !['confirmed', 'delivered'].includes(order.status)) notFound()
 
   const home = await getHome()
   const row = 'flex justify-between gap-2'

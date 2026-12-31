@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { signOut } from '@/app/(partner)/partner/actions'
 
 export function LogoutButton() {
   const router = useRouter()
@@ -9,7 +10,7 @@ export function LogoutButton() {
       type="button"
       className="font-bold underline"
       onClick={async () => {
-        await fetch('/api/users/logout', { method: 'POST' })
+        await signOut()
         router.refresh()
       }}
     >

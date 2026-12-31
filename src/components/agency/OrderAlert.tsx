@@ -6,9 +6,13 @@ import { useEffect, useRef, useState } from 'react'
 
 const REFRESH = 10_000
 const REMIND = 60_000
+const KEEP_ALIVE = 30 * 60_000
+
+// A login lasts two hours; an order screen stays open all day.
+const refreshStaffLogin = () => fetch('/api/users/refresh-token', { method: 'POST' })
 
 /* Keeps the order list fresh and rings while new orders wait. Browsers allow sound only after a click. */
-export function OrderAlert({ waiting, newest, idleTitle = 'Agency orders', remind = true }: { waiting: number; newest: number; idleTitle?: string; remind?: boolean }) {
+export function OrderAlert({ waiting, newest, idleTitle = 'Agency orders', remind = true, keepAlive = refreshStaffLogin }: { waiting: number; newest: number; idleTitle?: string; remind?: boolean; keepAlive?: () => Promise<unknown> }) {
   const router = useRouter()
   const audio = useRef<AudioContext | null>(null)
   const seen = useRef(newest)
@@ -40,6 +44,11 @@ export function OrderAlert({ waiting, newest, idleTitle = 'Agency orders', remin
     }, REFRESH)
     return () => clearInterval(timer)
   }, [router])
+
+  useEffect(() => {
+    const timer = setInterval(() => void keepAlive(), KEEP_ALIVE)
+    return () => clearInterval(timer)
+  }, [keepAlive])
 
   useEffect(() => {
     document.title = waiting ? `(${waiting}) ${idleTitle}` : idleTitle
