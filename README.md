@@ -26,3 +26,9 @@ Checkout and saving orders, agency order screen and call orders, restaurant scre
 ## Before going live
 
 Delete the demo restaurants. Uploaded pictures are stored in the `media/` folder, so the server needs a disk that is kept between deployments (or cloud storage, to be added).
+
+## Deploy with Docker
+
+`docker-compose.yml` runs the website and its database. Point a domain at the `app` service on port 3000. The database password and Payload secret are generated on the first start and kept in the `secrets` volume, so back that volume up together with `pgdata` and `media`.
+
+Open `/admin` right after the first deploy and create the admin account: until then, whoever gets there first can create it.

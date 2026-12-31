@@ -1,0 +1,49 @@
+services:
+  secrets:
+    image: postgres:16-alpine
+    command:
+      - sh
+      - -c
+      - |
+        for name in db_password payload_secret; do
+          [ -s /secrets/$$name ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /secrets/$$name
+        done
+    volumes:
+      - secrets:/secrets
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: food
+      POSTGRES_PASSWORD_FILE: /secrets/db_password
+    volumes:
+      - secrets:/secrets:ro
+      - pgdata:/var/lib/postgresql/data
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'app', '-d', 'food']
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      SEED_DEMO: 'true'
+    volumes:
+      - secrets:/secrets:ro
+      - media:/app/media
+    expose:
+      - '3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  secrets:
+  pgdata:
+  media:
