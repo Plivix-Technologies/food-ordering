@@ -1,10 +1,10 @@
 'use client'
 
-import { BookOpenText, CookingPot, GearSix, Globe, House, Receipt, Storefront, UsersThree } from '@phosphor-icons/react'
+import { BookOpenText, CookingPot, GearSix, Globe, House, Phone, Receipt, Storefront, UsersThree } from '@phosphor-icons/react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-const icons = { home: House, orders: Receipt, menu: BookOpenText, settings: GearSix, restaurants: Storefront, website: Globe, cuisines: CookingPot, staff: UsersThree }
+const icons = { home: House, orders: Receipt, menu: BookOpenText, settings: GearSix, restaurants: Storefront, website: Globe, cuisines: CookingPot, staff: UsersThree, phone: Phone }
 export type NavItem = { label: string; href: string; icon: keyof typeof icons }
 
 export function NavLinks({ items }: { items: NavItem[] }) {

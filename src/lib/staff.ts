@@ -19,3 +19,10 @@ export async function requireAdmin() {
   if (account?.role !== 'admin') redirect('/admin/login')
   return account
 }
+
+// Every order desk page starts here. Admins and order agents may both use it.
+export async function requireStaff() {
+  const account = await getStaff()
+  if (!account) redirect('/orders/login')
+  return account
+}

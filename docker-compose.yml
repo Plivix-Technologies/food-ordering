@@ -5,7 +5,7 @@ services:
       - sh
       - -c
       - |
-        for name in db_password payload_secret; do
+        for name in db_password auth_secret; do
           [ -s /secrets/$$name ] || head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /secrets/$$name
         done
     volumes:
@@ -20,7 +20,7 @@ services:
       POSTGRES_PASSWORD_FILE: /secrets/db_password
     volumes:
       - secrets:/secrets:ro
-      - pgdata:/var/lib/postgresql/data
+      - pgdata2:/var/lib/postgresql/data
     depends_on:
       secrets:
         condition: service_completed_successfully
@@ -34,9 +34,13 @@ services:
     restart: unless-stopped
     environment:
       SEED_DEMO: 'true'
+      APP_URL: ${APP_URL:-https://food.plivix.tech}
+      # Makes the first admin account, only while no admin exists. Set both in the server's environment.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     volumes:
       - secrets:/secrets:ro
-      - media:/app/media
+      - media2:/app/media
     expose:
       - '3000'
     depends_on:
@@ -45,5 +49,6 @@ services:
 
 volumes:
   secrets:
-  pgdata:
-  media:
+  # New names: the data of the earlier version stays untouched in pgdata and media.
+  pgdata2:
+  media2:

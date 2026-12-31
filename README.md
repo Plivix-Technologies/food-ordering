@@ -1,42 +1,36 @@
 # food-ordering
 
-Online ordering for an agency that takes food orders for restaurants. Next.js, Payload CMS and PostgreSQL.
+Online ordering for an agency that takes food orders for restaurants. Next.js and PostgreSQL.
+
+## Screens
+
+- `/` the website
+- `/admin` restaurants, their logins, commission, cuisines, website content, staff
+- `/orders` order desk: all orders, confirm, cancel, delivered, phone orders
+- `/partner` each restaurant's own menu, hours, orders and receipts
 
 ## Run it on your computer
 
 You need Node.js 22.23 or newer, pnpm and PostgreSQL.
 
 1. Create an empty database, for example `createdb food`.
-2. Copy `.env.example` to `.env` and fill in the database address and a long random secret.
+2. Copy `.env.example` to `.env` and fill it in.
 3. `pnpm install`
 4. `pnpm migrate` creates the tables.
 5. `pnpm seed` adds three demo restaurants (optional).
-6. `pnpm dev`, then open http://localhost:3000
-
-The admin panel is at http://localhost:3000/admin. The first account created there becomes the admin, so create it before anyone else can reach the site.
-
-## What is managed from the admin panel
-
-Restaurants, menu categories, menu items with prices and pictures, cuisines, home page text and banner, staff accounts.
-
-## Not built yet
-
-Checkout and saving orders, agency order screen and call orders, restaurant screen with receipt printing, commission reports, dish sizes and extras.
-
-## Before going live
-
-Delete the demo restaurants. Uploaded pictures are stored in the `media/` folder, so the server needs a disk that is kept between deployments (or cloud storage, to be added).
+6. `ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=... pnpm first-admin` makes the first admin.
+7. `pnpm dev`, then open http://localhost:3000
 
 ## Deploy with Docker
 
-`docker-compose.yml` runs the website and its database. Point a domain at the `app` service on port 3000. The database password and Payload secret are generated on the first start and kept in the `secrets` volume, so back that volume up together with `pgdata` and `media`.
+`docker-compose.yml` runs the website and its database. Point a domain at the `app` service on port 3000. Set `APP_URL` to the site's address. The database password and login secret are generated on the first start and kept in the `secrets` volume, so back that volume up together with `pgdata2` and `media2`.
 
-Open `/admin` right after the first deploy and create the admin account: until then, whoever gets there first can create it.
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10 characters or more) in the server's environment to create the first admin. They are ignored once an admin exists and can then be removed.
 
-## Order desk
+## Not built yet
 
-Staff (admin or order agent) open `/agency` to confirm, cancel and close orders and to enter phone orders.
+Online payment, payment and commission accounting.
 
-## Restaurant screen
+## Before going live
 
-Create a user with the role Restaurant and pick its restaurant. It signs in at `/partner`, sees only its own confirmed orders and prints thermal receipts.
+Delete the demo restaurants.
