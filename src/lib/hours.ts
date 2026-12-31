@@ -1,6 +1,6 @@
 export type Availability = 'auto' | 'open' | 'closed'
 
-export const TIME_ZONE = 'Asia/Karachi'
+export const TIME_ZONE = 'Europe/London'
 
 const minutes = (value: string) => {
   const [h, m] = value.split(':').map(Number)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { isOpen } from './hours'
 
-const at = (pakistanTime: string) => new Date(`2026-06-15T${pakistanTime}:00+05:00`)
+const at = (ukSummerTime: string) => new Date(`2026-06-15T${ukSummerTime}:00+01:00`)
 const day = { availability: 'auto' as const, opensAt: '12:00', closesAt: '23:00' }
 const night = { availability: 'auto' as const, opensAt: '18:00', closesAt: '02:00' }
 

@@ -10,7 +10,7 @@ export function PrintOnOpen() {
 
   return (
     <p className="p-4 text-center print:hidden">
-      <button type="button" onClick={() => window.print()} className="rounded-full bg-amber px-8 py-3 font-extrabold">Print</button>
+      <button type="button" onClick={() => window.print()} className="btn btn-brand">Print</button>
     </p>
   )
 }

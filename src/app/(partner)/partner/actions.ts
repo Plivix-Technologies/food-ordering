@@ -1,53 +1,36 @@
 'use server'
 
-import config from '@payload-config'
-import { cookies } from 'next/headers'
-import { createLocalReq, getPayload, logoutOperation, refreshOperation } from 'payload'
-import { PARTNER_COOKIE, partnerHeaders } from '@/lib/partner'
+import { eq } from 'drizzle-orm'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import type { FormState } from '@/components/panel/ActionForm'
+import { db, user } from '@/db'
+import { partnerAuth } from '@/lib/auth'
+import { tooMany } from '@/lib/limit'
 
-async function save(token: string, exp: number) {
-  ;(await cookies()).set(PARTNER_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/partner',
-    expires: new Date(exp * 1000),
-  })
-}
-
-// The current restaurant session as a Payload request, or null when it has ended.
-async function session() {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await partnerHeaders() })
-  if (!user) return null
-  return { collection: payload.collections.users, req: await createLocalReq({ user }, payload) }
-}
-
-/* Returns a message when the sign in fails. */
-export async function signIn(form: FormData): Promise<string | null> {
-  const email = String(form.get('email') ?? '')
+export async function signIn(form: FormData): Promise<FormState> {
+  const email = String(form.get('email') ?? '').trim().toLowerCase()
   const password = String(form.get('password') ?? '')
-  const payload = await getPayload({ config })
+  const ip = (await headers()).get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown'
+  if (tooMany(`login-ip:${ip}`, 20) || tooMany(`login:${email}`, 8)) return { error: 'Too many tries. Wait a few minutes.' }
+
+  const wrong = { error: 'Wrong email or password.' }
+  const [account] = await db.select().from(user).where(eq(user.email, email))
+  if (account?.role !== 'restaurant') return wrong
   try {
-    const { token, exp, user } = await payload.login({ collection: 'users', data: { email, password } })
-    if (user?.role !== 'restaurant') return 'This is not a restaurant account. Staff sign in at /admin.'
-    if (!token || !exp) return 'Could not sign in.'
-    await save(token, exp)
-    return null
+    await partnerAuth.api.signInEmail({ body: { email, password }, headers: await headers() })
   } catch {
-    return 'Wrong email or password.'
+    return wrong
   }
+  redirect('/partner')
 }
 
 export async function signOut() {
-  const current = await session()
-  if (current) await logoutOperation(current)
-  ;(await cookies()).delete({ name: PARTNER_COOKIE, path: '/partner' })
+  await partnerAuth.api.signOut({ headers: await headers() })
+  redirect('/partner/login')
 }
 
+// Asking for the session from an action renews the cookie, so an open order screen stays signed in.
 export async function keepSignedIn() {
-  const current = await session()
-  if (!current) return
-  const { refreshedToken, exp } = await refreshOperation(current)
-  await save(refreshedToken, exp)
+  await partnerAuth.api.getSession({ headers: await headers() })
 }

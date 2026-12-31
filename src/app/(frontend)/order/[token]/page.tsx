@@ -1,11 +1,12 @@
-import config from '@payload-config'
+import { eq } from 'drizzle-orm'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
 import { Check, X } from '@phosphor-icons/react/dist/ssr'
 import { RefreshStatus } from '@/components/RefreshStatus'
-import { getHome, rs } from '@/lib/data'
+import { db, orders, restaurants } from '@/db'
+import { getHome } from '@/lib/data'
+import { gbp } from '@/lib/money'
 import { TIME_ZONE } from '@/lib/hours'
 
 // The link holds a secret token: keep it out of search engines and referrer headers.
@@ -20,15 +21,16 @@ const steps = [
 export default async function OrderPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   if (!/^[0-9a-f-]{36}$/.test(token)) notFound()
-  const payload = await getPayload({ config })
-  const [found, home] = await Promise.all([payload.find({ collection: 'orders', where: { token: { equals: token } }, depth: 1, limit: 1 }), getHome()])
-  const order = found.docs[0]
-  if (!order) notFound()
+  const [[found], home] = await Promise.all([
+    db.select({ order: orders, restaurant: restaurants.name }).from(orders).innerJoin(restaurants, eq(restaurants.id, orders.restaurantId)).where(eq(orders.token, token)),
+    getHome(),
+  ])
+  if (!found) notFound()
+  const { order } = found
 
-  const restaurant = typeof order.restaurant === 'object' ? order.restaurant : null
   const cancelled = order.status === 'cancelled'
   const at = steps.findIndex(([value]) => value === order.status)
-  const placed = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(order.createdAt))
+  const placed = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(order.createdAt)
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
@@ -52,17 +54,17 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       </div>
 
       <div className="mt-6 rounded-3xl bg-card p-6 shadow-lg shadow-black/30">
-        <h2 className="text-2xl">{restaurant?.name}</h2>
+        <h2 className="text-2xl">{found.restaurant}</h2>
         <ul className="mt-3 divide-y divide-white/10">
           {order.items.map((i) => (
-            <li key={i.id} className="flex justify-between gap-3 py-2"><span>{i.quantity} × {i.name}</span><span>{rs(i.price * i.quantity)}</span></li>
+            <li key={i.itemId} className="flex justify-between gap-3 py-2"><span>{i.quantity} × {i.name}</span><span>{gbp(i.price * i.quantity)}</span></li>
           ))}
         </ul>
         <dl className="space-y-2 border-t border-white/10 pt-3">
-          <div className="flex justify-between"><dt>Delivery fee</dt><dd>{rs(order.deliveryFee)}</dd></div>
-          <div className="flex justify-between text-xl font-extrabold"><dt>Pay in cash</dt><dd>{rs(order.total)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(order.deliveryFee)}</dd></div>
+          <div className="flex justify-between text-xl font-extrabold"><dt>Pay in cash</dt><dd>{gbp(order.total)}</dd></div>
         </dl>
-        <p className="mt-4 text-sm text-fog">Delivering to {order.customerName}, {order.address}{order.area ? `, ${order.area}` : ''}. Phone {order.phone}.</p>
+        <p className="mt-4 text-sm text-fog">Delivering to {order.customerName}, {order.address}{`, ${order.postcode}`}. Phone {order.phone}.</p>
       </div>
 
       <p className="mt-6 text-center text-fog">

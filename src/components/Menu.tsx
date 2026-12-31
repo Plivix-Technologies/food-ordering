@@ -4,6 +4,7 @@ import { MagnifyingGlass, Minus, Plus, ShoppingBag, Trash } from '@phosphor-icon
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { art } from '@/lib/art'
+import { gbp } from '@/lib/money'
 import { Picture } from './Picture'
 
 export type MenuSection = {
@@ -14,7 +15,6 @@ export type MenuSection = {
 
 type Props = { slug: string; restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean }
 
-const rs = (n: number) => `Rs ${n.toLocaleString('en-PK')}`
 
 export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, open }: Props) {
   const [query, setQuery] = useState('')
@@ -114,7 +114,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                       <h3 className="font-bold leading-snug">{i.name}</h3>
                       <p className="line-clamp-2 text-sm text-fog">{i.description}</p>
                       <div className="mt-auto flex items-center justify-between pt-2">
-                        <span className="text-lg font-extrabold">{rs(i.price)}</span>
+                        <span className="text-lg font-extrabold">{gbp(i.price)}</span>
                         {i.available ? (
                           <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add ${i.name}`} className="grid size-10 place-items-center rounded-full bg-red text-white hover:bg-red-deep">
                             <Plus size={20} weight="bold" />
@@ -149,7 +149,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                         <span className="text-sm font-bold">{i.name}</span>
                         <button type="button" onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="h-fit text-fog hover:text-snow"><Trash size={18} /></button>
                       </div>
-                      <p className="text-sm">{rs(i.price)}</p>
+                      <p className="text-sm">{gbp(i.price)}</p>
                       <div className="mt-1 inline-flex items-center gap-1 rounded-full border border-white/10">
                         <button type="button" onClick={() => change(i.id, -1)} aria-label={`One less ${i.name}`} className={step}><Minus size={14} weight="bold" /></button>
                         <span className="w-6 text-center text-sm font-bold">{cart[i.id]}</span>
@@ -160,11 +160,11 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                 ))}
               </ul>
               <dl className="space-y-2 border-t border-white/10 pt-4">
-                <div className="flex justify-between"><dt>Subtotal</dt><dd>{rs(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt>Delivery fee</dt><dd>{rs(deliveryFee)}</dd></div>
-                <div className="flex justify-between border-t border-white/10 pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(subtotal + deliveryFee)}</dd></div>
+                <div className="flex justify-between"><dt>Subtotal</dt><dd>{gbp(subtotal)}</dd></div>
+                <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(deliveryFee)}</dd></div>
+                <div className="flex justify-between border-t border-white/10 pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{gbp(subtotal + deliveryFee)}</dd></div>
               </dl>
-              {subtotal < minimumOrder && <p className="mt-3 text-sm text-flame">Add {rs(minimumOrder - subtotal)} more to reach the minimum order.</p>}
+              {subtotal < minimumOrder && <p className="mt-3 text-sm text-flame">Add {gbp(minimumOrder - subtotal)} more to reach the minimum order.</p>}
               {!open && <p className="mt-3 text-sm text-flame">This restaurant is closed right now.</p>}
               {open && subtotal >= minimumOrder ? (
                 <Link href={`/checkout/${slug}`} className="mt-4 block rounded-full bg-red text-white py-3.5 text-center font-extrabold hover:bg-red-deep">Checkout</Link>
@@ -179,7 +179,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
       {count > 0 && !cartInView && (
         <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-red text-white px-6 py-4 font-extrabold shadow-lg shadow-black/30 lg:hidden">
           <span>View order ({count})</span>
-          <span>{rs(subtotal + deliveryFee)}</span>
+          <span>{gbp(subtotal + deliveryFee)}</span>
         </a>
       )}
     </>

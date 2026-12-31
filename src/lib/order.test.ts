@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { commissionFor, normalizePhone, priceOrder, readCustomer } from './order'
+import { commissionFor, normalizePhone, normalizePostcode, priceOrder, readCustomer } from './order'
 
 const menu = [
   { id: 1, name: 'Karahi', price: 1850, available: true },
@@ -27,27 +27,32 @@ test('enforces the minimum order on food only', () => {
   assert.ok('lines' in priceOrder(menu, [{ id: 2, quantity: 15 }], rules))
 })
 
-test('accepts common ways of writing a Pakistani number', () => {
-  assert.equal(normalizePhone('0300-1234567'), '03001234567')
-  assert.equal(normalizePhone('+92 300 1234567'), '03001234567')
-  assert.equal(normalizePhone('0092 300 1234567'), '03001234567')
-  assert.equal(normalizePhone('042 35761234'), '04235761234')
+test('accepts common ways of writing a UK number', () => {
+  assert.equal(normalizePhone('07400 123456'), '07400123456')
+  assert.equal(normalizePhone('+44 7400 123456'), '07400123456')
+  assert.equal(normalizePhone('+44 (0)161 496 0000'), '01614960000')
+  assert.equal(normalizePhone('0044 20 7946 0000'), '02079460000')
   assert.equal(normalizePhone('12345'), null)
   assert.equal(normalizePhone('abcdefghijk'), null)
 })
 
+test('tidies UK postcodes', () => {
+  assert.equal(normalizePostcode('m14bt'), 'M1 4BT')
+  assert.equal(normalizePostcode(' sw1a  1aa '), 'SW1A 1AA')
+  assert.equal(normalizePostcode('54000'), null)
+})
+
 test('reads customer details and reports the first problem', () => {
-  const ok = readCustomer({ name: ' Ali ', phone: '03001234567', address: 'House 5, Street 2, Gulberg' })
+  const good = { name: ' Ali ', phone: '07400123456', address: '5 Oak Street, Manchester', postcode: 'M1 4BT' }
+  const ok = readCustomer(good)
   assert.ok('customer' in ok)
   assert.equal(ok.customer.name, 'Ali')
-  assert.ok('error' in readCustomer({ name: '', phone: '03001234567', address: 'House 5, Street 2' }))
-  assert.ok('error' in readCustomer({ name: 'Ali', phone: '1', address: 'House 5, Street 2' }))
-  assert.ok('error' in readCustomer({ name: 'Ali', phone: '03001234567', address: 'x' }))
+  for (const bad of [{ name: '' }, { phone: '1' }, { address: 'x' }, { postcode: 'zz' }]) assert.ok('error' in readCustomer({ ...good, ...bad }))
   assert.ok('error' in readCustomer(null))
 })
 
 test('works out commission on the food total', () => {
-  assert.equal(commissionFor('percent', 10, 1990), 199)
+  assert.equal(commissionFor('percent', 1250, 2000), 250)
   assert.equal(commissionFor('fixed', 100, 1990), 100)
-  assert.equal(commissionFor('percent', null, 1990), 0)
+  assert.equal(commissionFor('percent', 0, 1990), 0)
 })

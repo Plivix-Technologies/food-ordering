@@ -5,7 +5,8 @@ import { HeroSlider, type Slide } from '@/components/HeroSlider'
 import { Picture } from '@/components/Picture'
 import { RestaurantCard } from '@/components/RestaurantCard'
 import { art } from '@/lib/art'
-import { getCuisines, getDishes, getHome, getRestaurants, picture, rs } from '@/lib/data'
+import { getCuisines, getDishes, getHome, getRestaurants, picture } from '@/lib/data'
+import { gbp } from '@/lib/money'
 import { isOpen } from '@/lib/hours'
 
 type Params = { q?: string; cuisine?: string; open?: string }
@@ -19,29 +20,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     .filter(
       (r) =>
         r.name.toLowerCase().includes(term) &&
-        (!cuisine || (r.cuisines || []).some((c) => typeof c === 'object' && c.slug === cuisine)) &&
+        (!cuisine || r.cuisines.some((c) => c.slug === cuisine)) &&
         (!open || isOpen(r)),
     )
     .sort((a, b) => Number(b.featured) - Number(a.featured))
   const banner = picture(home.bannerImage)
   const promo = picture(home.promoImage)
-  const cards: (Dish & { featured: boolean; amount: number })[] = dishes.flatMap((d) => {
-    const r = typeof d.restaurant === 'object' ? d.restaurant : null
-    const category = typeof d.category === 'object' ? d.category.name : ''
-    if (!r) return []
-    return [{
-      id: d.id,
-      name: d.name,
-      description: d.description || '',
-      price: rs(d.price),
-      amount: d.price,
-      featured: Boolean(d.showOnHome),
-      category,
-      restaurant: { id: r.id, name: r.name, slug: r.slug || '' },
-      image: picture(d.image),
-      fallback: art(d.name, category),
-    }]
-  })
+  const cards: (Dish & { featured: boolean; amount: number })[] = dishes.map((d) => ({
+    id: d.id,
+    name: d.name,
+    description: d.description,
+    price: gbp(d.price),
+    amount: d.price,
+    featured: d.showOnHome,
+    category: d.category,
+    restaurant: { id: d.restaurant.id, name: d.restaurant.name, slug: d.restaurant.slug },
+    image: d.image,
+    fallback: art(d.name, d.category),
+  }))
   // The dishes ticked in the admin panel; until one is ticked, the dearest of each restaurant's first dishes.
   const ticked = cards.filter((d) => d.featured)
   const featured = (ticked.length ? ticked : cards.slice(0, 9).sort((x, y) => y.amount - x.amount)).slice(0, ticked.length ? 6 : 3)

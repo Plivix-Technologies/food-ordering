@@ -1,26 +1,23 @@
-import config from '@payload-config'
-import { cookies } from 'next/headers'
-import { getPayload } from 'payload'
+import { eq } from 'drizzle-orm'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { cache } from 'react'
+import { db, restaurants, user } from '../db'
+import { partnerAuth } from './auth'
 
 /*
- * The restaurant screen keeps its own cookie, apart from the admin panel's, so one browser can be
- * signed in to both. It is never read by /admin or the API.
+ * The signed-in restaurant, or a redirect to its sign-in page. Every restaurant page and action
+ * starts here and uses the returned restaurant id in its queries, never one sent by the browser.
  */
-export const PARTNER_COOKIE = 'partner-token'
-
-export const partnerHeaders = async () => {
-  const token = (await cookies()).get(PARTNER_COOKIE)?.value
-  return new Headers(token ? { Authorization: `JWT ${token}` } : {})
-}
-
-/*
- * The signed-in restaurant and its own restaurant id. Restaurant logins have no access to orders
- * through the API, so every query made for them must filter by this id on the server.
- */
-export async function getPartner() {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await partnerHeaders() })
-  const link = user?.role === 'restaurant' ? user.restaurant : null
-  const restaurantId = typeof link === 'object' ? link?.id : link
-  return { payload, user, restaurantId: restaurantId ?? null }
-}
+export const requirePartner = cache(async () => {
+  const current = await partnerAuth.api.getSession({ headers: await headers() })
+  if (current) {
+    // Read the account again, so a removed or moved account loses access at once.
+    const [account] = await db.select().from(user).where(eq(user.id, current.user.id))
+    if (account?.role === 'restaurant' && account.restaurantId) {
+      const [restaurant] = await db.select().from(restaurants).where(eq(restaurants.id, account.restaurantId))
+      if (restaurant) return { account, restaurant }
+    }
+  }
+  redirect('/partner/login')
+})

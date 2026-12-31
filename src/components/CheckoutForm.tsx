@@ -6,12 +6,12 @@ import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { placeOrder } from '@/app/(frontend)/checkout/[slug]/actions'
 import { art } from '@/lib/art'
+import { gbp } from '@/lib/money'
 import { Picture } from './Picture'
 
 type Item = { id: number; name: string; price: number; section: string; image: { src: string; alt: string } | null }
 type Props = { slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[] }
 
-const rs = (n: number) => `Rs ${n.toLocaleString('en-PK')}`
 const stored = <T,>(key: string, empty: T): T => {
   try {
     return JSON.parse(localStorage.getItem(key) || 'null') ?? empty
@@ -50,7 +50,7 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
     )
   }
 
-  const blocked = !open ? 'This restaurant is closed right now.' : subtotal < minimumOrder ? `Add ${rs(minimumOrder - subtotal)} more to reach the minimum order.` : ''
+  const blocked = !open ? 'This restaurant is closed right now.' : subtotal < minimumOrder ? `Add ${gbp(minimumOrder - subtotal)} more to reach the minimum order.` : ''
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -68,8 +68,8 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
         return
       }
       try {
-        const { name, phone, address, area } = customer
-        localStorage.setItem('delivery-details', JSON.stringify({ name, phone, address, area }))
+        const { name, phone, address, postcode } = customer
+        localStorage.setItem('delivery-details', JSON.stringify({ name, phone, address, postcode }))
         localStorage.removeItem(key)
         localStorage.removeItem('last-cart')
         window.dispatchEvent(new Event('cart-change'))
@@ -95,13 +95,13 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
           <input id="name" name="name" autoComplete="name" required defaultValue={saved.name} className={`${field} ${border('name')} font-normal`} />
         </label>
         <label className="block font-bold">Phone number
-          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0300 1234567" defaultValue={saved.phone} className={`${field} ${border('phone')} font-normal`} />
+          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="07400 123456" defaultValue={saved.phone} className={`${field} ${border('phone')} font-normal`} />
         </label>
         <label className="block font-bold">Delivery address
-          <textarea id="address" name="address" rows={3} autoComplete="street-address" required placeholder="House, street, block, city" defaultValue={saved.address} className={`${field} ${border('address')} font-normal`} />
+          <textarea id="address" name="address" rows={3} autoComplete="street-address" required placeholder="Flat or house number, street, town" defaultValue={saved.address} className={`${field} ${border('address')} font-normal`} />
         </label>
-        <label className="block font-bold">Area or nearby landmark <span className="font-normal text-fog">(optional)</span>
-          <input name="area" defaultValue={saved.area} className={`${field} border-white/10 font-normal`} />
+        <label className="block font-bold">Postcode
+          <input id="postcode" name="postcode" autoComplete="postal-code" required placeholder="M1 4BT" defaultValue={saved.postcode} className={`${field} ${border('postcode')} font-normal uppercase`} />
         </label>
         <label className="block font-bold">Note for the restaurant <span className="font-normal text-fog">(optional)</span>
           <textarea name="note" rows={2} maxLength={300} placeholder="Less spicy, ring the bell twice" className={`${field} border-white/10 font-normal`} />
@@ -118,15 +118,15 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
           {lines.map((i) => (
             <li key={i.id} className="flex items-center gap-3 py-3">
               <Picture image={i.image} fallback={art(i.name, i.section)} className="size-14 shrink-0 rounded-xl" />
-              <span className="min-w-0 flex-1 text-sm"><span className="block font-bold">{i.name}</span>{cart[i.id]} × {rs(i.price)}</span>
-              <span className="font-bold">{rs(i.price * cart[i.id])}</span>
+              <span className="min-w-0 flex-1 text-sm"><span className="block font-bold">{i.name}</span>{cart[i.id]} × {gbp(i.price)}</span>
+              <span className="font-bold">{gbp(i.price * cart[i.id])}</span>
             </li>
           ))}
         </ul>
         <dl className="space-y-2 border-t border-white/10 pt-4">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd>{rs(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery fee</dt><dd>{rs(deliveryFee)}</dd></div>
-          <div className="flex justify-between border-t border-white/10 pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(total)}</dd></div>
+          <div className="flex justify-between"><dt>Subtotal</dt><dd>{gbp(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(deliveryFee)}</dd></div>
+          <div className="flex justify-between border-t border-white/10 pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{gbp(total)}</dd></div>
         </dl>
         <p role="alert" className="mt-3 text-sm font-bold text-flame">{problem?.error || blocked}</p>
         <button type="submit" disabled={sending || Boolean(blocked)} className="mt-3 w-full rounded-full bg-red text-white py-3.5 font-extrabold hover:bg-red-deep disabled:bg-card2 disabled:text-fog">

@@ -1,0 +1,162 @@
+import { boolean, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, index } from 'drizzle-orm/pg-core'
+
+const at = (name: string) => timestamp(name, { withTimezone: true })
+const created = () => at('created_at').notNull().defaultNow()
+const updated = () => at('updated_at').notNull().defaultNow().$onUpdate(() => new Date())
+
+export const restaurants = pgTable('restaurants', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  published: boolean('published').notNull().default(true),
+  featured: boolean('featured').notNull().default(false),
+  cover: text('cover'),
+  address: text('address').notNull().default(''),
+  phone: text('phone').notNull().default(''),
+  deliveryArea: text('delivery_area').notNull().default(''),
+  // All money is whole pence.
+  deliveryFee: integer('delivery_fee').notNull().default(0),
+  minimumOrder: integer('minimum_order').notNull().default(0),
+  deliveryMinutes: integer('delivery_minutes'),
+  opensAt: text('opens_at').notNull().default('12:00'),
+  closesAt: text('closes_at').notNull().default('23:00'),
+  availability: text('availability', { enum: ['auto', 'open', 'closed'] }).notNull().default('auto'),
+  // Percent: basis points (1250 = 12.5%). Fixed: pence.
+  commissionType: text('commission_type', { enum: ['percent', 'fixed'] }).notNull().default('percent'),
+  commissionValue: integer('commission_value').notNull().default(0),
+  createdAt: created(),
+  updatedAt: updated(),
+})
+
+export const cuisines = pgTable('cuisines', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  sort: integer('sort').notNull().default(0),
+})
+
+export const restaurantCuisines = pgTable(
+  'restaurant_cuisines',
+  {
+    restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'cascade' }),
+    cuisineId: integer('cuisine_id').notNull().references(() => cuisines.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.restaurantId, t.cuisineId] })],
+)
+
+export const categories = pgTable('categories', {
+  id: serial('id').primaryKey(),
+  restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  sort: integer('sort').notNull().default(0),
+})
+
+export const dishes = pgTable(
+  'dishes',
+  {
+    id: serial('id').primaryKey(),
+    restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'cascade' }),
+    categoryId: integer('category_id').notNull().references(() => categories.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    description: text('description').notNull().default(''),
+    price: integer('price').notNull(),
+    image: text('image'),
+    available: boolean('available').notNull().default(true),
+    showOnHome: boolean('show_on_home').notNull().default(false),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.restaurantId)],
+)
+
+export const settings = pgTable('settings', {
+  id: integer('id').primaryKey().default(1),
+  brandName: text('brand_name').notNull().default('Dastarkhwan'),
+  headline: text('headline').notNull().default('Good food, delivered to your door'),
+  intro: text('intro').notNull().default('Pick a restaurant, choose your dishes and pay cash when the food arrives.'),
+  bannerImage: text('banner_image'),
+  promoTitle: text('promo_title').notNull().default('Hungry for something new?'),
+  promoText: text('promo_text').notNull().default('Browse every menu in one place and order from the kitchen you like.'),
+  promoImage: text('promo_image'),
+  orderPhone: text('order_phone').notNull().default(''),
+})
+
+export type OrderItem = { itemId: number; name: string; price: number; quantity: number }
+
+export const orders = pgTable(
+  'orders',
+  {
+    id: serial('id').primaryKey(),
+    code: text('code').notNull().unique(),
+    token: text('token').notNull().unique(),
+    requestId: text('request_id').notNull().unique(),
+    // A restaurant with orders cannot be deleted: the money record must stay.
+    restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'restrict' }),
+    status: text('status', { enum: ['new', 'confirmed', 'delivered', 'cancelled'] }).notNull().default('new'),
+    source: text('source', { enum: ['web', 'call'] }).notNull(),
+    paymentMethod: text('payment_method', { enum: ['cash', 'card'] }).notNull().default('cash'),
+    customerName: text('customer_name').notNull(),
+    phone: text('phone').notNull(),
+    address: text('address').notNull(),
+    postcode: text('postcode').notNull(),
+    note: text('note').notNull().default(''),
+    items: jsonb('items').$type<OrderItem[]>().notNull(),
+    subtotal: integer('subtotal').notNull(),
+    deliveryFee: integer('delivery_fee').notNull(),
+    total: integer('total').notNull(),
+    commission: integer('commission').notNull(),
+    confirmedAt: at('confirmed_at'),
+    deliveredAt: at('delivered_at'),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index().on(t.restaurantId, t.status)],
+)
+
+/* Login tables, in the shape Better Auth expects. */
+export const user = pgTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  image: text('image'),
+  role: text('role').notNull().default('restaurant'),
+  restaurantId: integer('restaurant_id').references(() => restaurants.id, { onDelete: 'set null' }),
+  createdAt: created(),
+  updatedAt: updated(),
+})
+
+export const session = pgTable('session', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  token: text('token').notNull().unique(),
+  expiresAt: at('expires_at').notNull(),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: created(),
+  updatedAt: updated(),
+})
+
+export const account = pgTable('account', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+  accountId: text('account_id').notNull(),
+  providerId: text('provider_id').notNull(),
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  idToken: text('id_token'),
+  accessTokenExpiresAt: at('access_token_expires_at'),
+  refreshTokenExpiresAt: at('refresh_token_expires_at'),
+  scope: text('scope'),
+  password: text('password'),
+  createdAt: created(),
+  updatedAt: updated(),
+})
+
+export const verification = pgTable('verification', {
+  id: text('id').primaryKey(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: at('expires_at').notNull(),
+  createdAt: created(),
+  updatedAt: updated(),
+})

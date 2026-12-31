@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import { Menu } from '@/components/Menu'
 import { Picture } from '@/components/Picture'
 import { art } from '@/lib/art'
-import { getMenu, picture, rs } from '@/lib/data'
+import { getMenu } from '@/lib/data'
+import { gbp } from '@/lib/money'
 import { isOpen } from '@/lib/hours'
 
 export default async function RestaurantPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -12,7 +13,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
   if (!menu) notFound()
   const { restaurant: r, sections } = menu
   const open = isOpen(r)
-  const cuisines = (r.cuisines || []).flatMap((c) => (typeof c === 'object' ? [c.name] : []))
+  const cuisines = r.cuisines.map((c) => c.name)
 
   return (
     <>
@@ -24,11 +25,11 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
             <ul className="mt-6 flex flex-wrap gap-3 text-sm font-bold">
               <li className={`rounded-full bg-card px-4 py-2 ${open ? 'text-[#8fd14f]' : 'text-flame'}`}>{open ? 'Open now' : `Closed, opens at ${r.opensAt}`}</li>
               {r.deliveryMinutes ? <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Clock size={17} aria-hidden />{r.deliveryMinutes} min</li> : null}
-              <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Moped size={17} aria-hidden />{rs(r.deliveryFee || 0)} delivery</li>
-              <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Receipt size={17} aria-hidden />{rs(r.minimumOrder || 0)} minimum</li>
+              <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Moped size={17} aria-hidden />{gbp(r.deliveryFee)} delivery</li>
+              <li className="flex items-center gap-2 rounded-full bg-card px-4 py-2"><Receipt size={17} aria-hidden />{gbp(r.minimumOrder)} minimum</li>
             </ul>
           </div>
-          <Picture image={picture(r.cover)} fallback={art(...cuisines, r.name)} className="aspect-[16/10] w-full rounded-3xl shadow-lg shadow-black/30" />
+          <Picture image={r.cover} fallback={art(...cuisines, r.name)} className="aspect-[16/10] w-full rounded-3xl shadow-lg shadow-black/30" />
         </div>
       </section>
       <Menu
@@ -43,10 +44,10 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
           items: s.items.map((i) => ({
             id: i.id,
             name: i.name,
-            description: i.description || '',
+            description: i.description,
             price: i.price,
-            available: i.available !== false,
-            image: picture(i.image),
+            available: i.available,
+            image: i.image,
           })),
         }))}
       />
