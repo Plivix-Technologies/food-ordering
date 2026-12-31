@@ -11,13 +11,9 @@ type Params = { q?: string; cuisine?: string; open?: string }
 /* eslint-disable @next/next/no-img-element */
 function HeroArt() {
   return (
-    <div aria-hidden className="relative mx-auto aspect-square w-full max-w-[30rem]">
-      <div className="absolute inset-[6%] rounded-full bg-gradient-to-br from-[#ffd98a] to-amber" />
-      <img src="/food/drink.webp" alt="" className="absolute right-[10%] top-[8%] w-[38%] rotate-6 drop-shadow-2xl" />
-      <img src="/food/fries.webp" alt="" className="absolute left-[8%] top-[14%] w-[40%] -rotate-12 drop-shadow-2xl" />
-      <img src="/food/burger.webp" alt="" className="absolute bottom-[8%] left-[18%] w-[64%] drop-shadow-2xl" />
-      <img src="/food/drumstick.webp" alt="" className="absolute bottom-[6%] right-0 w-[28%] rotate-12 drop-shadow-2xl" />
-      <p className="absolute -top-1 left-[36%] -rotate-12 font-hand text-3xl leading-none">Fresh &amp; tasty</p>
+    <div aria-hidden className="relative mx-auto w-full max-w-[40rem]">
+      <img src="/food/hero.webp" alt="" className="hero-photo w-full" />
+      <p className="absolute left-[38%] top-[4%] -rotate-6 font-hand text-3xl leading-none">Fresh &amp; tasty</p>
     </div>
   )
 }
@@ -68,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
                 <li className="flex items-center gap-2"><UserCircle size={26} weight="duotone" aria-hidden />No account needed</li>
               </ul>
             </div>
-            {banner ? <Picture image={banner} fallback="/food/burger.webp" className="aspect-[4/3] w-full rounded-[2.5rem] shadow-soft" /> : <HeroArt />}
+            {banner ? <Picture image={banner} fallback="/food/hero.webp" className="aspect-[4/3] w-full rounded-[2.5rem] shadow-soft" /> : <HeroArt />}
           </div>
         </section>
       )}
@@ -138,14 +134,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
               <p className="mt-4 max-w-sm text-lg text-muted">{home.promoText}</p>
               <a href="#restaurants" className="mt-6 inline-flex rounded-full bg-amber px-7 py-3 font-bold hover:bg-amber-deep">Order now</a>
             </div>
-            {promo ? (
-              <Picture image={promo} fallback="/food/salad.webp" className="aspect-[4/3] w-full rounded-3xl" />
-            ) : (
-              <div aria-hidden className="flex items-end justify-center">
-                <img src="/food/salad.webp" alt="" className="w-3/5 max-w-64 drop-shadow-2xl" />
-                <img src="/food/pizza.webp" alt="" className="-ml-10 w-2/5 max-w-44 rotate-12 drop-shadow-2xl" />
-              </div>
-            )}
+            <Picture image={promo} fallback="/food/salad.webp" className="aspect-[4/3] w-full rounded-3xl" />
           </section>
         )}
 

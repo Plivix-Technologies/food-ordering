@@ -1,11 +1,14 @@
-// Stand-in illustrations, shown only until a real picture is uploaded in the admin panel.
+// Stand-in photos (AI generated), shown only until a real picture is uploaded in the admin panel.
+// Order matters: the first pattern that matches a name wins.
 const rules: [RegExp, string][] = [
-  [/burger|zinger/, 'burger'], [/fries|chips/, 'fries'], [/pizza/, 'pizza'],
-  [/drink|cola|juice|lassi|water|shake/, 'drink'], [/biryani|pulao/, 'curry'],
-  [/karahi|handi|qorma|korma|daal|nihari|deg|pot/, 'pot'], [/tikka|wing|broast|chicken piece/, 'drumstick'],
-  [/kabab|kebab|bbq|boti/, 'meat'], [/naan|roti|paratha|bread/, 'flatbread'],
-  [/salad|kachumber/, 'salad'], [/raita|soup|chutney/, 'bowl'], [/chinese/, 'takeout'],
-  [/noodle|chowmein|pasta/, 'noodles'], [/cake|sweet|dessert|kheer/, 'cake'], [/rice/, 'rice'],
+  [/zinger/, 'zinger'], [/burger/, 'burger'], [/fries|chips/, 'fries'], [/pizza/, 'pizza'],
+  [/drink|cola|juice|lassi|water|shake/, 'drink'],
+  [/beef (biryani|pulao)/, 'beef-biryani'], [/biryani|pulao|family deg/, 'biryani'],
+  [/mutton (karahi|handi)/, 'mutton-karahi'], [/karahi|handi|qorma|korma|daal|nihari/, 'karahi'],
+  [/tikka|wing|broast|chicken piece/, 'tikka'], [/kabab|kebab|bbq|boti/, 'kabab'],
+  [/naan|roti|paratha|bread/, 'naan'], [/salad|kachumber/, 'salad'], [/raita|soup|chutney/, 'raita'],
+  [/noodle|chowmein|chow mein|pasta/, 'noodles'], [/chinese|chilli/, 'chilli-chicken'],
+  [/cake|sweet|dessert|kheer/, 'cake'], [/rice/, 'rice'],
 ]
 
 export function art(...names: (string | null | undefined)[]): string {
@@ -13,5 +16,5 @@ export function art(...names: (string | null | undefined)[]): string {
     const hit = name && rules.find(([pattern]) => pattern.test(name.toLowerCase()))
     if (hit) return `/food/${hit[1]}.webp`
   }
-  return '/food/curry.webp'
+  return '/food/biryani.webp'
 }

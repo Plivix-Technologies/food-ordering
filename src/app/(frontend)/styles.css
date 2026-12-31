@@ -23,7 +23,11 @@ html { scroll-behavior: smooth; }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
 h1, h2 { font-family: var(--font-display); }
 :focus-visible { outline: 3px solid var(--color-rust); outline-offset: 2px; }
-.backdrop { background: radial-gradient(circle at 50% 40%, #fff3d9 0%, #fbdc9f 100%); }
+/* Fades the edges of the hero photo into the page behind it */
+.hero-photo {
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent);
+  mask-composite: intersect;
+}
 .no-scrollbar { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
