@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { eq } from 'drizzle-orm'
-import { account, db, user } from '../db'
+import { and, eq } from 'drizzle-orm'
+import { account, db, session, user } from '../db'
 import { partnerAuth } from './auth'
 
 export type Role = 'admin' | 'agent' | 'restaurant'
@@ -17,4 +17,12 @@ export async function createUser(input: { email: string; name: string; password:
     await tx.insert(account).values({ id: randomUUID(), userId: id, providerId: 'credential', accountId: id, password: hash })
   })
   return id
+}
+
+// A new password also ends every open session of that account.
+export async function setPassword(userId: string, password: string) {
+  if (password.length < 10) throw new Error('Use a password of at least 10 characters.')
+  const hash = await (await partnerAuth.$context).password.hash(password)
+  await db.update(account).set({ password: hash }).where(and(eq(account.userId, userId), eq(account.providerId, 'credential')))
+  await db.delete(session).where(eq(session.userId, userId))
 }
