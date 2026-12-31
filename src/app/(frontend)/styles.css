@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --color-anar: #b5121b;
+  --color-anar-dark: #8c0c14;
+  --color-haldi: #f2a900;
+  --color-dhania: #2f6b3a;
+  --color-ink: #211a17;
+  --color-muted: #6d625c;
+  --color-paper: #fffaf2;
+  --color-line: #eadfd0;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+}
+
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+:focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 2px; }
+
+/* The woven edge of a dastarkhwan: the one decorative element on the site. */
+.weave {
+  height: 14px;
+  background:
+    linear-gradient(135deg, var(--color-haldi) 25%, transparent 25%) -8px 0 / 16px 16px,
+    linear-gradient(225deg, var(--color-haldi) 25%, transparent 25%) -8px 0 / 16px 16px,
+    var(--color-anar);
+}
+.no-scrollbar { scrollbar-width: none; }
