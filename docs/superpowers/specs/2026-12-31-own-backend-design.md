@@ -39,8 +39,19 @@ payments desk, and online payment. Live market: United Kingdom.
 - Online payment (Stripe) comes later. First version is cash on delivery; the order and money
   records leave room for card payments.
 
-## Design reference (read from the sign-in page styles; inside screens not seen)
+## Design reference (read from the sign-in page styles; inside screens seen: dashboard, list, form)
 - Font Onest, radius .75rem (inputs 12px, 44px high), page #f4f3f9, white cards, text #1f1d29,
   muted #6b6880, border #e4e2ee, dark sidebar #2c2163 = primary, accent #ece8ff.
 - Our colours (proposed): sidebar #17171c, primary #c81a26, page #f6f5f4, card #fff,
   text #1d1c21, muted #6d6a72, border #e6e3e1, accent #fdeced, success #13865a, warning #b8731d.
+
+## Layout to follow
+- Shell: full-height dark sidebar; content in a large rounded light panel inset from it.
+- Sidebar: grouped links with icons; inside a section it collapses to an icon rail plus a
+  second column of that section's pages.
+- Top bar: collapse button, search (Ctrl K), notifications, a primary "+ New" button.
+- Dashboard: one large dark summary card, small stat cards, a chart, a side card.
+- List: breadcrumb, title with record count, tool buttons, primary "New" button, filter row,
+  table in a rounded card, friendly empty state.
+- Form: breadcrumb, title with "Not saved" chip, Discard and Save, tabs, two-column cards.
+- Not copied: the assistant button and the HR/accounting modules.
