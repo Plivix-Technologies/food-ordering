@@ -34,3 +34,13 @@ payments desk, and online payment. Live market: United Kingdom.
 ## Open
 - Business Stripe account and test keys. Inside screens of the design reference.
 - Existing demo data is not carried over.
+
+## Update
+- Online payment (Stripe) comes later. First version is cash on delivery; the order and money
+  records leave room for card payments.
+
+## Design reference (read from the sign-in page styles; inside screens not seen)
+- Font Onest, radius .75rem (inputs 12px, 44px high), page #f4f3f9, white cards, text #1f1d29,
+  muted #6b6880, border #e4e2ee, dark sidebar #2c2163 = primary, accent #ece8ff.
+- Our colours (proposed): sidebar #17171c, primary #c81a26, page #f6f5f4, card #fff,
+  text #1d1c21, muted #6d6a72, border #e6e3e1, accent #fdeced, success #13865a, warning #b8731d.
