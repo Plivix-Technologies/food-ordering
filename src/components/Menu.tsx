@@ -88,7 +88,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
 
   return (
     <>
-      <nav aria-label="Menu categories" className="sticky top-0 z-10 bg-coal/95 backdrop-blur">
+      <nav aria-label="Menu categories" className="sticky top-[5.25rem] z-10 bg-coal/95 backdrop-blur">
         <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto border-b border-white/10 px-4 py-3 sm:px-6">
           <label className="flex shrink-0 items-center gap-2 rounded-full bg-card px-4 py-2 shadow-lg shadow-black/30">
             <MagnifyingGlass size={17} aria-hidden />
@@ -131,7 +131,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
           ))}
         </div>
 
-        <aside ref={cartRef} id="cart" aria-label="Your order" className="h-fit scroll-mt-20 rounded-3xl bg-card p-6 shadow-lg shadow-black/30 lg:sticky lg:top-20 lg:mt-8 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+        <aside ref={cartRef} id="cart" aria-label="Your order" className="h-fit scroll-mt-20 rounded-3xl bg-card p-6 shadow-lg shadow-black/30 lg:sticky lg:top-40 lg:mt-8 lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto">
           <h2 className="text-2xl">Your order{count ? ` (${count})` : ''}</h2>
           {lines.length === 0 ? (
             <div className="py-8 text-center text-fog">

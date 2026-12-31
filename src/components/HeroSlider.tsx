@@ -27,7 +27,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
     <section aria-roledescription="carousel" aria-label="Featured" className="slate overflow-hidden">
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-10 sm:px-6 md:min-h-[34rem] md:grid-cols-[1fr_1.1fr] md:py-14">
         <div aria-live="polite" className="order-2 md:order-1">
-          <h1 className="max-w-xl text-4xl leading-[1.05] sm:text-6xl">{slide.title}</h1>
+          <h1 className="max-w-xl text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{slide.title}</h1>
           <p className="mt-5 max-w-md text-fog sm:text-lg">{slide.text}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={slide.primary[1]} className="rounded-full bg-red px-7 py-3.5 font-bold text-white hover:bg-red-deep">{slide.primary[0]}</Link>

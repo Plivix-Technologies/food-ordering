@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
-import { ForkKnife, MagnifyingGlass, Phone } from '@phosphor-icons/react/dist/ssr'
+import { ForkKnife, Phone } from '@phosphor-icons/react/dist/ssr'
 import { CartButton } from '@/components/CartButton'
 import { getCuisines, getHome } from '@/lib/data'
 import './styles.css'
@@ -34,20 +34,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className="site">
-        <header className="border-b border-white/10 bg-coal">
-          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
-            <Logo name={home.brandName} />
-            <nav aria-label="Main" className="mx-auto hidden gap-8 font-semibold md:flex">
-              {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-flame">{label}</Link>)}
+        {/* A floating pill that stays with the visitor while the page scrolls under it. */}
+        <header className="pointer-events-none sticky top-0 z-30 flex h-[5.25rem] items-center justify-center px-3 sm:px-6">
+          <div className="pointer-events-auto flex w-full items-center gap-2 rounded-full border border-white/12 bg-card/95 p-2 shadow-xl shadow-black/40 backdrop-blur md:w-auto">
+            <Link href="/" className="flex items-center gap-2.5 pr-2 font-extrabold tracking-tight">
+              <span className="grid size-11 place-items-center rounded-full bg-red text-white"><ForkKnife size={22} weight="fill" aria-hidden /></span>
+              {home.brandName}
+            </Link>
+            <nav aria-label="Main" className="hidden items-center md:flex lg:mx-6">
+              {nav.map(([label, href]) => <Link key={href} href={href} className="rounded-full px-3 py-2 text-[15px] font-medium text-snow/80 hover:bg-white/8 hover:text-snow lg:px-4">{label}</Link>)}
             </nav>
-            <div className="ml-auto flex items-center gap-1 md:ml-0">
-              <Link href="/#search" aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-card2"><MagnifyingGlass size={24} /></Link>
-              <CartButton />
+            <div className="ml-auto flex items-center gap-2 md:ml-0">
               {home.orderPhone ? (
-                <a href={`tel:${home.orderPhone}`} className="ml-2 flex items-center gap-2 rounded-full border border-white/25 px-4 py-2.5 text-sm font-bold hover:border-white">
-                  <Phone size={18} weight="fill" aria-hidden /><span className="hidden sm:inline">{home.orderPhone}</span><span className="sm:hidden">Call</span>
+                <a href={`tel:${home.orderPhone}`} aria-label={`Call ${home.orderPhone}`} title={home.orderPhone} className="grid size-11 place-items-center rounded-full border border-white/20 hover:border-white">
+                  <Phone size={20} weight="fill" aria-hidden />
                 </a>
               ) : null}
+              <CartButton />
             </div>
           </div>
         </header>

@@ -112,7 +112,7 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
         </div>
       </fieldset>
 
-      <aside aria-label="Order summary" className="h-fit rounded-3xl bg-card p-6 shadow-lg shadow-black/30 lg:sticky lg:top-6">
+      <aside aria-label="Order summary" className="h-fit rounded-3xl bg-card p-6 shadow-lg shadow-black/30 lg:sticky lg:top-24">
         <h2 className="text-2xl">Order summary</h2>
         <ul className="mt-4 divide-y divide-white/10">
           {lines.map((i) => (
