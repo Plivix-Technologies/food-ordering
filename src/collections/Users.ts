@@ -45,7 +45,9 @@ export const Users: CollectionConfig = {
       type: 'relationship',
       relationTo: 'restaurants',
       access: { create: adminField, update: adminField },
-      admin: { condition: (data) => data?.role === 'restaurant' },
+      admin: { condition: (data) => data?.role === 'restaurant', description: 'This login sees only the orders of this restaurant, at /partner.' },
+      validate: (value: unknown, { data }: { data: { role?: string } }) =>
+        data?.role !== 'restaurant' || Boolean(value) || 'Choose the restaurant this login belongs to.',
     },
   ],
 }

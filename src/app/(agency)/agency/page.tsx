@@ -32,7 +32,7 @@ export default async function AgencyOrders({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <OrderAlert waiting={counts[0].totalDocs} newestId={newest.docs[0]?.id ?? 0} />
+      <OrderAlert waiting={counts[0].totalDocs} newest={newest.docs[0]?.id ?? 0} />
       <div className="flex flex-wrap gap-2">
         {tabs.map(([value, label], i) => (
           <Link key={value} href={`/agency?tab=${value}`} aria-current={value === current ? 'page' : undefined} className={`rounded-full border px-5 py-2 font-bold ${value === current ? 'border-ink bg-ink text-white' : 'border-line bg-white'}`}>

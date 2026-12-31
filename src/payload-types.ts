@@ -264,6 +264,9 @@ export interface MenuItem {
 export interface User {
   id: number;
   role: 'admin' | 'agent' | 'restaurant';
+  /**
+   * This login sees only the orders of this restaurant, at /partner.
+   */
   restaurant?: (number | null) | Restaurant;
   updatedAt: string;
   createdAt: string;

@@ -8,10 +8,10 @@ const REFRESH = 10_000
 const REMIND = 60_000
 
 /* Keeps the order list fresh and rings while new orders wait. Browsers allow sound only after a click. */
-export function OrderAlert({ waiting, newestId }: { waiting: number; newestId: number }) {
+export function OrderAlert({ waiting, newest, idleTitle = 'Agency orders', remind = true }: { waiting: number; newest: number; idleTitle?: string; remind?: boolean }) {
   const router = useRouter()
   const audio = useRef<AudioContext | null>(null)
-  const seen = useRef(newestId)
+  const seen = useRef(newest)
   const rang = useRef(0)
   const [sound, setSound] = useState(false)
   const [tick, setTick] = useState(0)
@@ -42,11 +42,11 @@ export function OrderAlert({ waiting, newestId }: { waiting: number; newestId: n
   }, [router])
 
   useEffect(() => {
-    document.title = waiting ? `(${waiting}) New orders` : 'Agency orders'
-    const arrived = newestId > seen.current
-    seen.current = Math.max(seen.current, newestId)
-    if (arrived || (waiting && Date.now() - rang.current > REMIND)) ring()
-  }, [waiting, newestId, tick])
+    document.title = waiting ? `(${waiting}) ${idleTitle}` : idleTitle
+    const arrived = newest > seen.current
+    seen.current = Math.max(seen.current, newest)
+    if (arrived || (remind && waiting && Date.now() - rang.current > REMIND)) ring()
+  }, [waiting, newest, tick, idleTitle, remind])
 
   const toggle = () => {
     if (sound) {

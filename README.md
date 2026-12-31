@@ -36,3 +36,7 @@ Open `/admin` right after the first deploy and create the admin account: until t
 ## Order desk
 
 Staff (admin or order agent) open `/agency` to confirm, cancel and close orders and to enter phone orders.
+
+## Restaurant screen
+
+Create a user with the role Restaurant and pick its restaurant. It signs in at `/partner`, sees only its own confirmed orders and prints thermal receipts.
