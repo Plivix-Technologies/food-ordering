@@ -1,30 +1,32 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/dm-serif-display';
+@import '@fontsource/caveat/600.css';
 @import '@fontsource-variable/figtree';
 
 @theme {
-  --color-anar: #b5121b;
-  --color-anar-dark: #8c0c14;
-  --color-haldi: #f2a900;
+  --color-amber: #f7ab3d;
+  --color-amber-deep: #e8931c;
+  --color-rust: #a6480f;
   --color-dhania: #2f6b3a;
-  --color-ink: #211a17;
-  --color-muted: #6d625c;
-  --color-paper: #fffaf2;
-  --color-line: #eadfd0;
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --color-ink: #25160d;
+  --color-muted: #75665a;
+  --color-paper: #fffbf4;
+  --color-cream: #fdf0d8;
+  --color-line: #f0e3cd;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-hand: 'Caveat', cursive;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --shadow-soft: 0 10px 30px -12px rgba(110, 70, 20, 0.22);
 }
 
+html { scroll-behavior: smooth; }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
-h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
-:focus-visible { outline: 3px solid var(--color-haldi); outline-offset: 2px; }
-
-/* The woven edge of a dastarkhwan: the one decorative element on the site. */
-.weave {
-  height: 14px;
-  background:
-    linear-gradient(135deg, var(--color-haldi) 25%, transparent 25%) -8px 0 / 16px 16px,
-    linear-gradient(225deg, var(--color-haldi) 25%, transparent 25%) -8px 0 / 16px 16px,
-    var(--color-anar);
-}
+h1, h2 { font-family: var(--font-display); }
+:focus-visible { outline: 3px solid var(--color-rust); outline-offset: 2px; }
+.backdrop { background: radial-gradient(circle at 50% 40%, #fff3d9 0%, #fbdc9f 100%); }
 .no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}

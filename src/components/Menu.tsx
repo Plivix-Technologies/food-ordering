@@ -1,7 +1,8 @@
 'use client'
 
-import { MagnifyingGlass, Minus, Plus } from '@phosphor-icons/react'
+import { MagnifyingGlass, Minus, Plus, ShoppingBag, Trash } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
+import { art } from '@/lib/art'
 import { Picture } from './Picture'
 
 export type MenuSection = {
@@ -10,11 +11,11 @@ export type MenuSection = {
   items: { id: number; name: string; description: string; price: number; available: boolean; image: { src: string; alt: string } | null }[]
 }
 
-type Props = { restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean }
+type Props = { slug: string; restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean }
 
 const rs = (n: number) => `Rs ${n.toLocaleString('en-PK')}`
 
-export function Menu({ restaurantId, sections, deliveryFee, minimumOrder, open }: Props) {
+export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, open }: Props) {
   const [query, setQuery] = useState('')
   const [cart, setCart] = useState<Record<number, number>>({})
   const [loaded, setLoaded] = useState(false)
@@ -48,6 +49,19 @@ export function Menu({ restaurantId, sections, deliveryFee, minimumOrder, open }
     return () => observer.disconnect()
   }, [])
 
+  // Tell the header which order is in progress.
+  useEffect(() => {
+    if (!loaded) return
+    const total = Object.values(cart).reduce((a, b) => a + b, 0)
+    try {
+      if (total) localStorage.setItem('last-cart', JSON.stringify({ slug, count: total }))
+      else if (JSON.parse(localStorage.getItem('last-cart') || 'null')?.slug === slug) localStorage.removeItem('last-cart')
+      window.dispatchEvent(new Event('cart-change'))
+    } catch {
+      // The header badge is a convenience only.
+    }
+  }, [cart, slug, loaded])
+
   const change = (id: number, by: number) =>
     setCart((c) => {
       const next = { ...c, [id]: Math.max(0, (c[id] || 0) + by) }
@@ -62,42 +76,53 @@ export function Menu({ restaurantId, sections, deliveryFee, minimumOrder, open }
     .map((s) => ({ ...s, items: s.items.filter((i) => `${i.name} ${i.description}`.toLowerCase().includes(query.toLowerCase())) }))
     .filter((s) => s.items.length)
 
+  const remove = (id: number) =>
+    setCart((c) => {
+      const next = { ...c }
+      delete next[id]
+      return next
+    })
+
+  const step = 'grid size-8 place-items-center rounded-full hover:bg-cream'
+
   return (
     <>
-      <nav aria-label="Menu categories" className="sticky top-0 z-10 border-y border-line bg-paper">
-        <div className="no-scrollbar mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto px-4 py-3">
-          <label className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5">
-            <MagnifyingGlass size={16} aria-hidden />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search menu" aria-label="Search menu" className="w-32 bg-transparent text-sm outline-none" />
+      <nav aria-label="Menu categories" className="sticky top-0 z-10 bg-paper/95 backdrop-blur">
+        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto border-b border-line px-4 py-3 sm:px-6">
+          <label className="flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-soft">
+            <MagnifyingGlass size={17} aria-hidden />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search menu" aria-label="Search menu" className="w-36 bg-transparent text-sm outline-none" />
           </label>
           {visible.map((s) => (
-            <a key={s.id} href={`#c${s.id}`} className="shrink-0 font-semibold hover:text-anar">{s.name}</a>
+            <a key={s.id} href={`#c${s.id}`} className="shrink-0 rounded-full px-4 py-2 font-bold hover:bg-cream">{s.name}</a>
           ))}
         </div>
       </nav>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 lg:grid-cols-[1fr_20rem]">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_23rem]">
         <div>
           {visible.length === 0 && <p className="pt-8 text-muted">No dish matches this search.</p>}
           {visible.map((s) => (
             <section key={s.id} id={`c${s.id}`} className="scroll-mt-20 pt-8">
-              <h2 className="text-2xl font-bold">{s.name}</h2>
-              <ul className="mt-2 grid gap-x-8 md:grid-cols-2">
+              <h2 className="text-3xl">{s.name}</h2>
+              <ul className="mt-4 grid gap-4 md:grid-cols-2">
                 {s.items.map((i) => (
-                  <li key={i.id} className={`flex gap-4 border-b border-line py-4 ${i.available ? '' : 'opacity-55'}`}>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-bold">{i.name}</h3>
+                  <li key={i.id} className={`flex gap-4 rounded-3xl bg-white p-3 shadow-soft ${i.available ? '' : 'opacity-60'}`}>
+                    <Picture image={i.image} fallback={art(i.name, s.name)} className="size-28 shrink-0 rounded-2xl" />
+                    <div className="flex min-w-0 flex-1 flex-col py-1">
+                      <h3 className="font-bold leading-snug">{i.name}</h3>
                       <p className="line-clamp-2 text-sm text-muted">{i.description}</p>
-                      <p className="mt-2 font-semibold">{rs(i.price)}</p>
+                      <div className="mt-auto flex items-center justify-between pt-2">
+                        <span className="text-lg font-extrabold">{rs(i.price)}</span>
+                        {i.available ? (
+                          <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add ${i.name}`} className="grid size-10 place-items-center rounded-full bg-amber hover:bg-amber-deep">
+                            <Plus size={20} weight="bold" />
+                          </button>
+                        ) : (
+                          <span className="text-sm font-bold">Sold out</span>
+                        )}
+                      </div>
                     </div>
-                    {i.image && <Picture image={i.image} name={i.name} className="size-24 rounded-lg" />}
-                    {i.available ? (
-                      <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add ${i.name}`} className="grid size-10 shrink-0 place-items-center self-end rounded-full bg-anar text-white hover:bg-anar-dark">
-                        <Plus size={20} weight="bold" />
-                      </button>
-                    ) : (
-                      <span className="self-end text-sm font-semibold">Sold out</span>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -105,37 +130,49 @@ export function Menu({ restaurantId, sections, deliveryFee, minimumOrder, open }
           ))}
         </div>
 
-        <aside ref={cartRef} id="cart" aria-label="Your order" className="h-fit scroll-mt-20 rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-20 lg:mt-8">
-          <h2 className="text-xl font-bold">Your order</h2>
+        <aside ref={cartRef} id="cart" aria-label="Your order" className="h-fit scroll-mt-20 rounded-3xl bg-white p-6 shadow-soft lg:sticky lg:top-20 lg:mt-8 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+          <h2 className="text-2xl">Your order{count ? ` (${count})` : ''}</h2>
           {lines.length === 0 ? (
-            <p className="mt-2 text-muted">Add a dish to start your order.</p>
+            <div className="py-8 text-center text-muted">
+              <ShoppingBag size={44} weight="duotone" className="mx-auto mb-3 text-amber-deep" aria-hidden />
+              Add a dish to start your order.
+            </div>
           ) : (
             <>
-              <ul className="mt-3 space-y-3">
+              <ul className="mt-4 divide-y divide-line">
                 {lines.map((i) => (
-                  <li key={i.id} className="flex items-center gap-2 text-sm">
-                    <span className="flex-1">{i.name}</span>
-                    <button type="button" onClick={() => change(i.id, -1)} aria-label={`Remove one ${i.name}`} className="rounded-full border border-line p-1"><Minus size={14} /></button>
-                    <span className="w-5 text-center font-semibold">{cart[i.id]}</span>
-                    <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add one ${i.name}`} className="rounded-full border border-line p-1"><Plus size={14} /></button>
+                  <li key={i.id} className="flex gap-3 py-4">
+                    <Picture image={i.image} fallback={art(i.name)} className="size-16 shrink-0 rounded-xl" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-sm font-bold">{i.name}</span>
+                        <button type="button" onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="h-fit text-muted hover:text-ink"><Trash size={18} /></button>
+                      </div>
+                      <p className="text-sm">{rs(i.price)}</p>
+                      <div className="mt-1 inline-flex items-center gap-1 rounded-full border border-line">
+                        <button type="button" onClick={() => change(i.id, -1)} aria-label={`One less ${i.name}`} className={step}><Minus size={14} weight="bold" /></button>
+                        <span className="w-6 text-center text-sm font-bold">{cart[i.id]}</span>
+                        <button type="button" onClick={() => change(i.id, 1)} aria-label={`One more ${i.name}`} className={step}><Plus size={14} weight="bold" /></button>
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>
-              <dl className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
-                <div className="flex justify-between"><dt>Food</dt><dd>{rs(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt>Delivery</dt><dd>{rs(deliveryFee)}</dd></div>
-                <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{rs(subtotal + deliveryFee)}</dd></div>
+              <dl className="space-y-2 border-t border-line pt-4">
+                <div className="flex justify-between"><dt>Subtotal</dt><dd>{rs(subtotal)}</dd></div>
+                <div className="flex justify-between"><dt>Delivery fee</dt><dd>{rs(deliveryFee)}</dd></div>
+                <div className="flex justify-between border-t border-line pt-3 text-xl font-extrabold"><dt>Total</dt><dd>{rs(subtotal + deliveryFee)}</dd></div>
               </dl>
-              {subtotal < minimumOrder && <p className="mt-3 text-sm text-anar">Add {rs(minimumOrder - subtotal)} more to reach the minimum order.</p>}
-              {!open && <p className="mt-3 text-sm text-anar">This restaurant is closed right now.</p>}
-              <p className="mt-3 rounded-lg bg-paper p-3 text-sm">Online checkout is not ready yet.</p>
+              {subtotal < minimumOrder && <p className="mt-3 text-sm text-rust">Add {rs(minimumOrder - subtotal)} more to reach the minimum order.</p>}
+              {!open && <p className="mt-3 text-sm text-rust">This restaurant is closed right now.</p>}
+              <button type="button" disabled className="mt-4 w-full rounded-full bg-cream py-3 font-bold text-muted">Checkout is coming next</button>
             </>
           )}
         </aside>
       </div>
 
       {count > 0 && !cartInView && (
-        <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-ink px-5 py-3 font-bold text-white lg:hidden">
+        <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-amber px-6 py-4 font-extrabold shadow-soft lg:hidden">
           <span>View order ({count})</span>
           <span>{rs(subtotal + deliveryFee)}</span>
         </a>

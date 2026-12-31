@@ -16,8 +16,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
     "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource/caveat": "^6.0.2",
+    "@fontsource/dm-serif-display": "^6.0.1",
     "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",

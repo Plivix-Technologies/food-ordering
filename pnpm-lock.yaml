@@ -8,10 +8,13 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/bricolage-grotesque':
-        specifier: ^6.0.3
-        version: 6.0.3
       '@fontsource-variable/figtree':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/caveat':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/dm-serif-display':
         specifier: ^6.0.1
         version: 6.0.1
       '@payloadcms/db-postgres':
@@ -703,11 +706,14 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/bricolage-grotesque@6.0.3':
-    resolution: {integrity: sha512-vaPBb1TRsju5c9G6yrDN/ALR3qn3TTZYCl7SqBS0Z8kxi4Fok8N8UQWs6kPwExitAiYR+T6Mjz7RzxmQ2nUntg==}
-
   '@fontsource-variable/figtree@6.0.1':
     resolution: {integrity: sha512-F85BdAajd8zdEcFGm+98Po8N64bls9ME7SfFD+YJzi983zN0Kzps5r8oiQTqpq5hmOHMVIet4wKMUwpPVtzUiw==}
+
+  '@fontsource/caveat@6.0.2':
+    resolution: {integrity: sha512-HMitFJHIMwJNjwGKVQ+zvuMCIL4ldiX1RclYtCjqyAk/XzqnXuDfdOAcS0gCvsialDPJDoL+D6zZ1O2hbUxCCA==}
+
+  '@fontsource/dm-serif-display@6.0.1':
+    resolution: {integrity: sha512-ZzL4j+t5LnjMDGxJW3pw9mfbyS4PcB478Gq1ku7mYnlhHJCFr4eo3OEXHWwlc6JabiD1vg+pxV+rTT2u00a67Q==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3226,9 +3232,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/bricolage-grotesque@6.0.3': {}
-
   '@fontsource-variable/figtree@6.0.1': {}
+
+  '@fontsource/caveat@6.0.2': {}
+
+  '@fontsource/dm-serif-display@6.0.1': {}
 
   '@img/colour@1.1.0': {}
 

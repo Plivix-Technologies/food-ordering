@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
-import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
-import { getHome } from '@/lib/data'
+import { ForkKnife, MagnifyingGlass, Phone } from '@phosphor-icons/react/dist/ssr'
+import { CartButton } from '@/components/CartButton'
+import { getCuisines, getHome } from '@/lib/data'
 import './styles.css'
 
 export const dynamic = 'force-dynamic'
@@ -12,33 +13,69 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: home.brandName, description: home.intro || undefined }
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const home = await getHome()
+const nav = [
+  ['Home', '/'],
+  ['Categories', '/#categories'],
+  ['Restaurants', '/#restaurants'],
+  ['How it works', '/#how'],
+]
+
+function Logo({ name }: { name: string }) {
   return (
-    <html lang="en">
+    <Link href="/" className="flex items-center gap-2 text-2xl font-extrabold tracking-tight">
+      <span className="grid size-10 place-items-center rounded-full bg-amber text-ink"><ForkKnife size={22} weight="fill" aria-hidden /></span>
+      {name}
+    </Link>
+  )
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [home, cuisines] = await Promise.all([getHome(), getCuisines()])
+  return (
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <header className="border-b border-line bg-paper">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
-            <Link href="/" className="font-display text-2xl font-extrabold text-anar">
-              {home.brandName}
-            </Link>
-            <form action="/" role="search" className="order-last flex w-full items-center gap-2 rounded-full border border-line bg-white px-4 py-2 sm:order-none sm:ml-auto sm:w-80">
-              <MagnifyingGlass size={18} className="text-muted" aria-hidden />
-              <input name="q" aria-label="Search restaurants" placeholder="Search restaurants" className="w-full bg-transparent outline-none" />
-            </form>
-            {home.orderPhone ? (
-              <a href={`tel:${home.orderPhone}`} className="ml-auto font-semibold sm:ml-0">
-                Call to order: {home.orderPhone}
-              </a>
-            ) : null}
+          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
+            <Logo name={home.brandName} />
+            <nav aria-label="Main" className="mx-auto hidden gap-8 font-semibold md:flex">
+              {nav.map(([label, href]) => <Link key={href} href={href} className="hover:text-rust">{label}</Link>)}
+            </nav>
+            <div className="ml-auto flex items-center gap-1 md:ml-0">
+              <Link href="/#search" aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-cream"><MagnifyingGlass size={24} /></Link>
+              <CartButton />
+              {home.orderPhone ? (
+                <a href={`tel:${home.orderPhone}`} className="ml-2 flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white">
+                  <Phone size={18} weight="fill" aria-hidden /><span className="hidden sm:inline">{home.orderPhone}</span><span className="sm:hidden">Call</span>
+                </a>
+              ) : null}
+            </div>
           </div>
         </header>
         <main>{children}</main>
-        <footer className="mt-16">
-          <div className="weave" aria-hidden />
-          <p className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted">
-            {home.brandName}. Restaurants deliver your order, and you pay cash on delivery.
-          </p>
+        <footer className="mt-20 bg-ink text-white">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+            <div>
+              <Logo name={home.brandName} />
+              <p className="mt-4 max-w-xs text-white/70">Restaurants cook and deliver your order. You pay cash when it arrives.</p>
+            </div>
+            <div>
+              <h3 className="font-bold">Explore</h3>
+              <ul className="mt-3 space-y-2 text-white/70">
+                {nav.map(([label, href]) => <li key={href}><Link href={href} className="hover:text-amber">{label}</Link></li>)}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold">Categories</h3>
+              <ul className="mt-3 space-y-2 text-white/70">
+                {cuisines.slice(0, 6).map((c) => <li key={c.id}><Link href={`/?cuisine=${c.slug}#restaurants`} className="hover:text-amber">{c.name}</Link></li>)}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold">Order by phone</h3>
+              <p className="mt-3 text-white/70">{home.orderPhone || 'Order online any time the restaurant is open.'}</p>
+            </div>
+          </div>
+          <p className="border-t border-white/15 py-5 text-center text-sm text-white/60">© {new Date().getFullYear()} {home.brandName}</p>
         </footer>
       </body>
     </html>

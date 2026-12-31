@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Clock, Moped } from '@phosphor-icons/react/dist/ssr'
+import { Clock, Moped, Receipt } from '@phosphor-icons/react/dist/ssr'
+import { art } from '@/lib/art'
 import { picture, rs } from '@/lib/data'
 import { isOpen } from '@/lib/hours'
 import type { Restaurant } from '@/payload-types'
@@ -9,17 +10,20 @@ export function RestaurantCard({ restaurant: r }: { restaurant: Restaurant }) {
   const open = isOpen(r)
   const cuisines = (r.cuisines || []).flatMap((c) => (typeof c === 'object' ? [c.name] : []))
   return (
-    <Link href={`/restaurant/${r.slug}`} className="group block">
+    <Link href={`/restaurant/${r.slug}`} className="group block overflow-hidden rounded-3xl bg-white shadow-soft transition hover:-translate-y-1">
       <div className="relative">
-        <Picture image={picture(r.cover)} name={r.name} className={`aspect-[16/9] w-full rounded-xl ${open ? '' : 'grayscale'}`} />
-        {!open && <span className="absolute bottom-2 left-2 rounded-md bg-ink px-2 py-1 text-sm font-semibold text-white">Closed now</span>}
+        <Picture image={picture(r.cover)} fallback={art(...cuisines, r.name)} className={`aspect-[16/10] w-full ${open ? '' : 'grayscale'}`} />
+        <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold ${open ? 'bg-white text-dhania' : 'bg-ink text-white'}`}>{open ? 'Open now' : 'Closed'}</span>
       </div>
-      <h3 className="mt-3 text-lg font-bold group-hover:text-anar">{r.name}</h3>
-      <p className="text-sm text-muted">{cuisines.join(', ')}</p>
-      <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
-        {r.deliveryMinutes ? <span className="flex items-center gap-1"><Clock size={16} aria-hidden />{r.deliveryMinutes} min</span> : null}
-        <span className="flex items-center gap-1"><Moped size={16} aria-hidden />{r.deliveryFee ? `${rs(r.deliveryFee)} delivery` : 'Free delivery'}</span>
-      </p>
+      <div className="p-5">
+        <h3 className="text-xl font-bold group-hover:text-rust">{r.name}</h3>
+        <p className="text-sm text-muted">{cuisines.join(', ')}</p>
+        <ul className="mt-4 space-y-1.5 text-sm">
+          {r.deliveryMinutes ? <li className="flex items-center gap-2"><Clock size={17} aria-hidden />{r.deliveryMinutes} min</li> : null}
+          <li className="flex items-center gap-2"><Moped size={17} aria-hidden />{r.deliveryFee ? `${rs(r.deliveryFee)} delivery` : 'Free delivery'}</li>
+          {r.minimumOrder ? <li className="flex items-center gap-2"><Receipt size={17} aria-hidden />{rs(r.minimumOrder)} minimum</li> : null}
+        </ul>
+      </div>
     </Link>
   )
 }

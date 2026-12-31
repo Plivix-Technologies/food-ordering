@@ -497,6 +497,9 @@ export interface HomePage {
   headline: string;
   intro?: string | null;
   bannerImage?: (number | null) | Media;
+  promoTitle?: string | null;
+  promoText?: string | null;
+  promoImage?: (number | null) | Media;
   orderPhone?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -510,6 +513,9 @@ export interface HomePageSelect<T extends boolean = true> {
   headline?: T;
   intro?: T;
   bannerImage?: T;
+  promoTitle?: T;
+  promoText?: T;
+  promoImage?: T;
   orderPhone?: T;
   updatedAt?: T;
   createdAt?: T;
