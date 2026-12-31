@@ -70,7 +70,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         </ActionForm>
       </section>
 
-      <ActionForm action={saveRestaurantDetails} className="space-y-4">
+      <ActionForm action={saveRestaurantDetails} className="flex flex-col gap-4">
         {hidden}
         <RestaurantFields r={r} cuisines={all} chosen={new Set(mine.map((m) => m.cuisineId))} />
         <button className="btn btn-brand">Save details</button>
