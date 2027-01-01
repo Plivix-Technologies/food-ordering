@@ -86,7 +86,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
         </div>
       )}
       <div className="mt-3 text-center">
-        <OrderAgain restaurantId={order.restaurantId} slug={found.slug} items={order.items} />
+        <OrderAgain slug={found.slug} />
       </div>
 
       <p className="mt-3 text-center text-sm text-fog">

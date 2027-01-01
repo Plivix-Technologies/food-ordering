@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { placeOrder } from '@/app/(frontend)/checkout/[slug]/actions'
 import { art } from '@/lib/art'
+import { emptyCarts } from '@/lib/cart'
 import { gbp } from '@/lib/money'
 import { cartLines, discountFor, type DishOptions } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
@@ -77,8 +78,7 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
       try {
         const { name, phone, address = saved.address, postcode = saved.postcode } = customer
         localStorage.setItem('delivery-details', JSON.stringify({ name, phone, address, postcode }))
-        localStorage.removeItem(key)
-        localStorage.removeItem('last-cart')
+        emptyCarts(localStorage)
         window.dispatchEvent(new Event('cart-change'))
       } catch {
         // The order is placed; storage is only a convenience.
