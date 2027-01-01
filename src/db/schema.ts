@@ -20,6 +20,9 @@ export const restaurants = pgTable('restaurants', {
   deliveryMinutes: integer('delivery_minutes'),
   // Customers may order and pick up the food themselves.
   collection: boolean('collection').notNull().default(true),
+  // Percent off the food once it reaches offerMinimum. 0 means no offer.
+  offerPercent: integer('offer_percent').notNull().default(0),
+  offerMinimum: integer('offer_minimum').notNull().default(0),
   opensAt: text('opens_at').notNull().default('12:00'),
   closesAt: text('closes_at').notNull().default('23:00'),
   availability: text('availability', { enum: ['auto', 'open', 'closed'] }).notNull().default('auto'),
@@ -64,6 +67,9 @@ export const dishes = pgTable(
     price: integer('price').notNull(),
     image: text('image'),
     available: boolean('available').notNull().default(true),
+    // With sizes, `price` is the cheapest size.
+    options: jsonb('options').$type<{ sizes: { name: string; price: number }[]; extras: { name: string; price: number }[] }>().notNull().default({ sizes: [], extras: [] }),
+    allergens: jsonb('allergens').$type<string[]>().notNull().default([]),
     showOnHome: boolean('show_on_home').notNull().default(false),
     createdAt: created(),
   },
@@ -82,7 +88,7 @@ export const settings = pgTable('settings', {
   orderPhone: text('order_phone').notNull().default(''),
 })
 
-export type OrderItem = { itemId: number; name: string; price: number; quantity: number }
+export type OrderItem = { itemId: number; name: string; price: number; quantity: number; size?: string; extras?: string[]; options?: string }
 
 export const orders = pgTable(
   'orders',
@@ -104,6 +110,9 @@ export const orders = pgTable(
     note: text('note').notNull().default(''),
     items: jsonb('items').$type<OrderItem[]>().notNull(),
     subtotal: integer('subtotal').notNull(),
+    discount: integer('discount').notNull().default(0),
+    // Time of day the customer asked for, '14:30'. Empty means as soon as possible.
+    wantedAt: text('wanted_at').notNull().default(''),
     deliveryFee: integer('delivery_fee').notNull(),
     total: integer('total').notNull(),
     commission: integer('commission').notNull(),
@@ -113,6 +122,20 @@ export const orders = pgTable(
     updatedAt: updated(),
   },
   (t) => [index().on(t.restaurantId, t.status)],
+)
+
+export const reviews = pgTable(
+  'reviews',
+  {
+    id: serial('id').primaryKey(),
+    orderId: integer('order_id').notNull().unique().references(() => orders.id, { onDelete: 'cascade' }),
+    restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'cascade' }),
+    rating: integer('rating').notNull(),
+    comment: text('comment').notNull().default(''),
+    hidden: boolean('hidden').notNull().default(false),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.restaurantId)],
 )
 
 /* Login tables, in the shape Better Auth expects. */

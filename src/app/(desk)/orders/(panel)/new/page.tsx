@@ -36,10 +36,12 @@ export default async function PhoneOrder({ searchParams }: { searchParams: Promi
           deliveryFee={restaurant.deliveryFee}
           minimumOrder={restaurant.minimumOrder}
           collection={restaurant.collection}
+          offerPercent={restaurant.offerPercent}
+          offerMinimum={restaurant.offerMinimum}
           sections={sections.map((c) => ({
             id: c.id,
             name: c.name,
-            items: menu.filter((i) => i.categoryId === c.id && i.available).map((i) => ({ id: i.id, name: i.name, price: i.price })),
+            items: menu.filter((i) => i.categoryId === c.id && i.available).map((i) => ({ id: i.id, name: i.name, price: i.price, options: i.options })),
           }))}
         />
       ) : null}

@@ -29,6 +29,11 @@ export function RestaurantFields({ r, cuisines, chosen }: { r: typeof restaurant
         <label className="field">Delivery area<input className="input" name="deliveryArea" defaultValue={r.deliveryArea} /></label>
         <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="collection" defaultChecked={r.collection} />Offer collection (customers pick up their own food)</label>
       </section>
+      <section className="card grid gap-2 sm:grid-cols-2">
+        <h2 className="font-semibold sm:col-span-2">Offer</h2>
+        <label className="field">Discount on food (%), 0 for no offer<input className="input" name="offerPercent" inputMode="numeric" defaultValue={r.offerPercent} /></label>
+        <label className="field">Only when food is at least (£)<input className="input" name="offerMinimum" inputMode="decimal" defaultValue={poundsInput(r.offerMinimum)} /></label>
+      </section>
       <section className="card grid gap-2 sm:grid-cols-3">
         <h2 className="font-semibold sm:col-span-3">Opening hours</h2>
         <label className="field">Opens<input className="input" name="opensAt" type="time" defaultValue={r.opensAt} required /></label>

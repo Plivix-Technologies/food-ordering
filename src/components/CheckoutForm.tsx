@@ -7,12 +7,13 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { placeOrder } from '@/app/(frontend)/checkout/[slug]/actions'
 import { art } from '@/lib/art'
 import { gbp } from '@/lib/money'
+import { cartLines, discountFor, type DishOptions } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
 import { FulfilmentToggle } from './FulfilmentToggle'
 import { Picture } from './Picture'
 
-type Item = { id: number; name: string; price: number; section: string; image: { src: string; alt: string } | null }
-type Props = { slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string }
+type Item = { id: number; name: string; price: number; section: string; image: { src: string; alt: string } | null; options: DishOptions }
+type Props = { slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; offerPercent: number; offerMinimum: number; slots: string[] }
 
 const stored = <T,>(key: string, empty: T): T => {
   try {
@@ -24,11 +25,11 @@ const stored = <T,>(key: string, empty: T): T => {
 // randomUUID needs HTTPS; getRandomValues also works on plain http during development.
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address }: Props) {
+export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, offerPercent, offerMinimum, slots }: Props) {
   const [fulfilment, setFulfilment] = useFulfilment(restaurantId, collection)
   const pickUp = fulfilment === 'collection'
   const router = useRouter()
-  const [cart, setCart] = useState<Record<number, number> | null>(null)
+  const [cart, setCart] = useState<Record<string, number> | null>(null)
   const [saved, setSaved] = useState<Record<string, string>>({})
   const [problem, setProblem] = useState<{ error: string; field?: string } | null>(null)
   const [sending, setSending] = useState(false)
@@ -42,10 +43,11 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
 
   if (!cart) return <p className="mt-4 text-fog">Loading your order…</p>
 
-  const lines = items.filter((i) => cart[i.id] > 0)
-  const subtotal = lines.reduce((sum, i) => sum + i.price * cart[i.id], 0)
+  const lines = cartLines(cart, items)
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0)
+  const discount = discountFor(subtotal, { offerPercent, offerMinimum })
   const fee = pickUp ? 0 : deliveryFee
-  const total = subtotal + fee
+  const total = subtotal - discount + fee
 
   if (lines.length === 0) {
     return (
@@ -64,7 +66,7 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
     setProblem(null)
     requestId.current ||= newId()
     try {
-      const result = await placeOrder({ slug, fulfilment, requestId: requestId.current, customer, lines: lines.map((i) => ({ id: i.id, quantity: cart![i.id] })), expectedTotal: total })
+      const result = await placeOrder({ slug, fulfilment, requestId: requestId.current, customer, lines: lines.map((l) => ({ id: l.item.id, quantity: l.quantity, size: l.size, extras: l.extras })), wantedAt: customer.wantedAt, expectedTotal: total })
       if ('error' in result) {
         setProblem(result)
         if (result.field === 'prices') router.refresh()
@@ -112,6 +114,14 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
         </label>
           </>
         )}
+        {slots.length > 0 && (
+          <label className="block font-bold sm:col-span-2">{pickUp ? 'Collection time' : 'Delivery time'}
+            <select id="wantedAt" name="wantedAt" className={`${field} border-white/10 font-normal`}>
+              <option value="">As soon as possible</option>
+              {slots.map((t) => <option key={t} value={t}>Today at {t}</option>)}
+            </select>
+          </label>
+        )}
         <label className="block font-bold sm:col-span-2">Note for the restaurant <span className="font-normal text-fog">(optional)</span>
           <textarea name="note" rows={2} maxLength={300} placeholder="Less spicy, ring the bell twice" className={`${field} border-white/10 font-normal`} />
         </label>
@@ -124,16 +134,17 @@ export function CheckoutForm({ slug, restaurantId, deliveryFee, minimumOrder, op
       <aside aria-label="Order summary" className="h-fit rounded-2xl bg-card p-4 lg:sticky lg:top-20">
         <h2 className="text-xl">Order summary</h2>
         <ul className="mt-2 divide-y divide-white/10">
-          {lines.map((i) => (
-            <li key={i.id} className="flex items-center gap-2 py-1.5">
-              <Picture image={i.image} fallback={art(i.name, i.section)} className="size-10 shrink-0 rounded-lg" />
-              <span className="min-w-0 flex-1 text-sm"><span className="block font-bold">{i.name}</span>{cart[i.id]} × {gbp(i.price)}</span>
-              <span className="font-bold">{gbp(i.price * cart[i.id])}</span>
+          {lines.map((l) => (
+            <li key={l.key} className="flex items-center gap-2 py-1.5">
+              <Picture image={l.item.image} fallback={art(l.item.name, l.item.section)} className="size-10 shrink-0 rounded-lg" />
+              <span className="min-w-0 flex-1 text-sm"><span className="block font-bold">{l.item.name}</span>{l.label && <span className="block text-xs text-fog">{l.label}</span>}{l.quantity} × {gbp(l.price)}</span>
+              <span className="font-bold">{gbp(l.price * l.quantity)}</span>
             </li>
           ))}
         </ul>
         <dl className="space-y-1 border-t border-white/10 pt-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{gbp(subtotal)}</dd></div>
+          {discount > 0 && <div className="flex justify-between text-flame"><dt>Offer, {offerPercent}% off</dt><dd>-{gbp(discount)}</dd></div>}
           {!pickUp && <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(fee)}</dd></div>}
           <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-extrabold"><dt>Total</dt><dd>{gbp(total)}</dd></div>
         </dl>

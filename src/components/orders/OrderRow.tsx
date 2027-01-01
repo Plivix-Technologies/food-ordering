@@ -16,11 +16,12 @@ export function OrderRow({ order, desk, children }: { order: OrderRowData; desk?
       </div>
       <div className="col-span-2 min-w-0 lg:col-span-1">
         <p className="font-medium">{order.customerName}, <a href={`tel:${order.phone}`} className="whitespace-nowrap underline-offset-2 hover:underline">{order.phone}</a></p>
+        {order.wantedAt ? <span className="chip mr-1 bg-tint text-brand">For {order.wantedAt}</span> : null}
         {order.fulfilment === 'collection' ? <span className="chip bg-side text-white">Collection</span> : <p className="text-muted">{order.address}, {order.postcode}</p>}
       </div>
       <div className="col-span-2 min-w-0 lg:col-span-1">
         {desk ? <p className="text-xs font-semibold text-muted">{order.restaurant}{order.restaurantPhone ? `, ${order.restaurantPhone}` : ''}</p> : null}
-        <p>{order.items.map((i) => `${i.quantity} × ${i.name}`).join(', ')}</p>
+        <p>{order.items.map((i) => `${i.quantity} × ${i.name}${i.options ? ` (${i.options})` : ''}`).join(', ')}</p>
         {order.note ? <p className="mt-1 rounded-lg bg-tint px-2 py-1 font-semibold">Note: {order.note}</p> : null}
       </div>
       <p className="font-semibold lg:text-right" title="Cash to take">{gbp(order.total)}</p>

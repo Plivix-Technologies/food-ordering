@@ -5,26 +5,29 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { art } from '@/lib/art'
 import { gbp } from '@/lib/money'
+import { cartLines, discountFor, type DishOptions, hasOptions } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
 import { FulfilmentToggle } from './FulfilmentToggle'
+import { OptionPicker, type Pickable } from './OptionPicker'
 import { Picture } from './Picture'
 
 export type MenuSection = {
   id: number
   name: string
-  items: { id: number; name: string; description: string; price: number; available: boolean; image: { src: string; alt: string } | null }[]
+  items: { id: number; name: string; description: string; price: number; available: boolean; image: { src: string; alt: string } | null; options: DishOptions; allergens: string[] }[]
 }
 
-type Props = { slug: string; restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean; collection: boolean }
+type Props = { slug: string; restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean; collection: boolean; offerPercent: number; offerMinimum: number }
 
 
-export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, open, collection }: Props) {
+export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, open, collection, offerPercent, offerMinimum }: Props) {
+  const [picking, setPicking] = useState<Pickable | null>(null)
   const [fulfilment, setFulfilment] = useFulfilment(restaurantId, collection)
   const pickUp = fulfilment === 'collection'
   const fee = pickUp ? 0 : deliveryFee
   const minimum = pickUp ? 0 : minimumOrder
   const [query, setQuery] = useState('')
-  const [cart, setCart] = useState<Record<number, number>>({})
+  const [cart, setCart] = useState<Record<string, number>>({})
   const [loaded, setLoaded] = useState(false)
   const [cartInView, setCartInView] = useState(false)
   const cartRef = useRef<HTMLElement>(null)
@@ -69,21 +72,22 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
     }
   }, [cart, slug, loaded])
 
-  const change = (id: number, by: number) =>
+  const change = (id: string, by: number) =>
     setCart((c) => {
-      const next = { ...c, [id]: Math.max(0, (c[id] || 0) + by) }
+      const next = { ...c, [id]: Math.min(50, Math.max(0, (c[id] || 0) + by)) }
       if (!next[id]) delete next[id]
       return next
     })
 
-  const lines = sections.flatMap((s) => s.items).filter((i) => i.available && cart[i.id])
-  const subtotal = lines.reduce((sum, i) => sum + i.price * cart[i.id], 0)
-  const count = lines.reduce((sum, i) => sum + cart[i.id], 0)
+  const lines = cartLines(cart, sections.flatMap((s) => s.items))
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0)
+  const count = lines.reduce((sum, l) => sum + l.quantity, 0)
+  const discount = discountFor(subtotal, { offerPercent, offerMinimum })
   const visible = sections
     .map((s) => ({ ...s, items: s.items.filter((i) => `${i.name} ${i.description}`.toLowerCase().includes(query.toLowerCase())) }))
     .filter((s) => s.items.length)
 
-  const remove = (id: number) =>
+  const remove = (id: string) =>
     setCart((c) => {
       const next = { ...c }
       delete next[id]
@@ -119,10 +123,11 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                     <div className="flex min-w-0 flex-1 flex-col">
                       <h3 className="font-bold leading-snug">{i.name}</h3>
                       <p className="line-clamp-1 text-sm text-fog">{i.description}</p>
+                      {i.allergens.length > 0 && <p className="text-xs text-fog">Contains: {i.allergens.join(', ')}</p>}
                       <div className="mt-auto flex items-center justify-between pt-1">
-                        <span className="font-extrabold">{gbp(i.price)}</span>
+                        <span className="font-extrabold">{i.options.sizes.length > 1 && <span className="text-xs font-medium text-fog">from </span>}{gbp(i.price)}</span>
                         {i.available ? (
-                          <button type="button" onClick={() => change(i.id, 1)} aria-label={`Add ${i.name}`} className="grid size-8 place-items-center rounded-full bg-red text-white hover:bg-red-deep">
+                          <button type="button" onClick={() => (hasOptions(i.options) ? setPicking(i) : change(String(i.id), 1))} aria-label={`Add ${i.name}`} className="grid size-8 place-items-center rounded-full bg-red text-white hover:bg-red-deep">
                             <Plus size={16} weight="bold" />
                           </button>
                         ) : (
@@ -148,21 +153,21 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
           ) : (
             <>
               <ul className="mt-2 divide-y divide-white/10">
-                {lines.map((i) => (
-                  <li key={i.id} className="flex gap-2 py-2">
-                    <Picture image={i.image} fallback={art(i.name)} className="size-10 shrink-0 rounded-lg" />
+                {lines.map((l) => (
+                  <li key={l.key} className="flex gap-2 py-2">
+                    <Picture image={l.item.image} fallback={art(l.item.name)} className="size-10 shrink-0 rounded-lg" />
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between gap-2">
-                        <span className="text-sm font-bold">{i.name}</span>
-                        <button type="button" onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="h-fit text-fog hover:text-snow"><Trash size={18} /></button>
+                        <span className="text-sm font-bold">{l.item.name}{l.label && <span className="block text-xs font-normal text-fog">{l.label}</span>}</span>
+                        <button type="button" onClick={() => remove(l.key)} aria-label={`Remove ${l.item.name}`} className="h-fit text-fog hover:text-snow"><Trash size={18} /></button>
                       </div>
                       <div className="mt-1 flex items-center justify-between">
-                      <div className="inline-flex items-center gap-1 rounded-full border border-white/10">
-                        <button type="button" onClick={() => change(i.id, -1)} aria-label={`One less ${i.name}`} className={step}><Minus size={14} weight="bold" /></button>
-                        <span className="w-6 text-center text-sm font-bold">{cart[i.id]}</span>
-                        <button type="button" onClick={() => change(i.id, 1)} aria-label={`One more ${i.name}`} className={step}><Plus size={14} weight="bold" /></button>
-                      </div>
-                      <span className="text-sm">{gbp(i.price * cart[i.id])}</span>
+                        <div className="inline-flex items-center gap-1 rounded-full border border-white/10">
+                          <button type="button" onClick={() => change(l.key, -1)} aria-label={`One less ${l.item.name}`} className={step}><Minus size={14} weight="bold" /></button>
+                          <span className="w-6 text-center text-sm font-bold">{l.quantity}</span>
+                          <button type="button" onClick={() => change(l.key, 1)} aria-label={`One more ${l.item.name}`} className={step}><Plus size={14} weight="bold" /></button>
+                        </div>
+                        <span className="text-sm">{gbp(l.price * l.quantity)}</span>
                       </div>
                     </div>
                   </li>
@@ -170,9 +175,11 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
               </ul>
               <dl className="space-y-1 border-t border-white/10 pt-2 text-sm">
                 <div className="flex justify-between"><dt>Subtotal</dt><dd>{gbp(subtotal)}</dd></div>
+                {discount > 0 && <div className="flex justify-between text-flame"><dt>Offer, {offerPercent}% off</dt><dd>-{gbp(discount)}</dd></div>}
                 {!pickUp && <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(fee)}</dd></div>}
-                <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-extrabold"><dt>Total</dt><dd>{gbp(subtotal + fee)}</dd></div>
+                <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-extrabold"><dt>Total</dt><dd>{gbp(subtotal - discount + fee)}</dd></div>
               </dl>
+              {offerPercent > 0 && !discount && <p className="mt-2 text-sm text-flame">Add {gbp(offerMinimum - subtotal)} more for {offerPercent}% off.</p>}
               {subtotal < minimum && <p className="mt-2 text-sm text-flame">Add {gbp(minimum - subtotal)} more to reach the minimum order.</p>}
               {!open && <p className="mt-2 text-sm text-flame">This restaurant is closed right now.</p>}
               {open && subtotal >= minimum ? (
@@ -188,9 +195,11 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
       {count > 0 && !cartInView && (
         <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-red text-white px-5 py-3 font-extrabold shadow-lg shadow-black/30 lg:hidden">
           <span>View order ({count})</span>
-          <span>{gbp(subtotal + fee)}</span>
+          <span>{gbp(subtotal - discount + fee)}</span>
         </a>
       )}
+
+      {picking && <OptionPicker dish={picking} onAdd={change} onClose={() => setPicking(null)} />}
     </>
   )
 }

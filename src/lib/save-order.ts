@@ -8,7 +8,8 @@ const code = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456
 export async function saveOrder(order: {
   restaurant: typeof restaurants.$inferSelect
   customer: Customer
-  priced: { lines: OrderLine[]; subtotal: number; deliveryFee: number; total: number }
+  priced: { lines: OrderLine[]; subtotal: number; discount: number; deliveryFee: number; total: number }
+  wantedAt?: string
   source: 'web' | 'call'
   fulfilment: Fulfilment
   requestId: string
@@ -33,9 +34,11 @@ export async function saveOrder(order: {
       note: customer.note,
       items: priced.lines,
       subtotal: priced.subtotal,
+      discount: priced.discount,
+      wantedAt: order.wantedAt || '',
       deliveryFee: priced.deliveryFee,
       total: priced.total,
-      commission: commissionFor(restaurant.commissionType, restaurant.commissionValue, priced.subtotal),
+      commission: commissionFor(restaurant.commissionType, restaurant.commissionValue, priced.subtotal - priced.discount),
     })
     .returning()
   return row

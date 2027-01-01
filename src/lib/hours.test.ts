@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isOpen } from './hours'
+import { isOpen, timeSlots } from './hours'
 
 const at = (ukSummerTime: string) => new Date(`2026-06-15T${ukSummerTime}:00+01:00`)
 const day = { availability: 'auto' as const, opensAt: '12:00', closesAt: '23:00' }
@@ -21,4 +21,11 @@ test('hours past midnight', () => {
 test('manual switch wins', () => {
   assert.equal(isOpen({ ...day, availability: 'closed' }, at('13:00')), false)
   assert.equal(isOpen({ ...day, availability: 'open' }, at('03:00')), true)
+})
+
+test('offers later times only while the restaurant stays open', () => {
+  const r = { availability: 'auto' as const, opensAt: '11:00', closesAt: '14:00' }
+  // 12:05 in London in January
+  assert.deepEqual(timeSlots(r, new Date('2027-01-05T12:05:00Z')), ['12:45', '13:00', '13:15', '13:30', '13:45'])
+  assert.deepEqual(timeSlots({ ...r, availability: 'closed' }, new Date('2027-01-05T12:05:00Z')), [])
 })

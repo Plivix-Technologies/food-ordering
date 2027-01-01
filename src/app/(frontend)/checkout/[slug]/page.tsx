@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
 import { CheckoutForm } from '@/components/CheckoutForm'
 import { getMenu } from '@/lib/data'
-import { isOpen } from '@/lib/hours'
+import { isOpen, timeSlots } from '@/lib/hours'
 
 export const metadata: Metadata = { title: 'Checkout', robots: { index: false } }
 
@@ -28,7 +28,10 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
         open={isOpen(r)}
         collection={r.collection}
         address={r.address}
-        items={sections.flatMap((s) => s.items.filter((i) => i.available).map((i) => ({ id: i.id, name: i.name, price: i.price, section: s.name, image: i.image })))}
+        offerPercent={r.offerPercent}
+        offerMinimum={r.offerMinimum}
+        slots={timeSlots(r)}
+        items={sections.flatMap((s) => s.items.filter((i) => i.available).map((i) => ({ id: i.id, name: i.name, price: i.price, section: s.name, image: i.image, options: i.options })))}
       />
     </div>
   )

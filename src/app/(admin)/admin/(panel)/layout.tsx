@@ -14,6 +14,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       nav={[
         { label: 'Home', href: '/admin', icon: 'home' },
         { label: 'Restaurants', href: '/admin/restaurants', icon: 'restaurants' },
+        { label: 'Reports', href: '/admin/reports', icon: 'reports' },
+        { label: 'Reviews', href: '/admin/reviews', icon: 'reviews' },
         { label: 'Cuisines', href: '/admin/cuisines', icon: 'cuisines' },
         { label: 'Website', href: '/admin/website', icon: 'website' },
         { label: 'Staff', href: '/admin/staff', icon: 'staff' },

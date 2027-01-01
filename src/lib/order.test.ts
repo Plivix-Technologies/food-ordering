@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { commissionFor, normalizePhone, normalizePostcode, priceOrder, readCustomer, readFulfilment, rulesFor } from './order'
+import { cartLines, commissionFor, lineKey, normalizePhone, normalizePostcode, parseOptionLines, priceOrder, readCustomer, readFulfilment, rulesFor } from './order'
 
 const menu = [
   { id: 1, name: 'Karahi', price: 1850, available: true },
@@ -67,4 +67,50 @@ test('collection needs no address, delivery fee or minimum', () => {
   assert.deepEqual(rulesFor(rules, 'delivery'), rules)
   assert.equal(readFulfilment('collection'), 'collection')
   assert.equal(readFulfilment('anything'), 'delivery')
+})
+
+const pizza = { id: 4, name: 'Pizza', price: 700, available: true, options: { sizes: [{ name: 'Small', price: 700 }, { name: 'Large', price: 1100 }], extras: [{ name: 'Cheese', price: 100 }, { name: 'Olives', price: 50 }] } }
+
+test('prices sizes and extras from the menu', () => {
+  const r = priceOrder([pizza], [{ id: 4, quantity: 2, size: 'Large', extras: ['Cheese'] }, { id: 4, quantity: 1, size: 'Small' }], rules)
+  assert.ok('lines' in r)
+  assert.equal(r.subtotal, 3100)
+  assert.equal(r.lines[0].price, 1200)
+  assert.equal(r.lines[0].options, 'Large, Cheese')
+})
+
+test('refuses a missing or unknown size or extra, and the same choice twice', () => {
+  const bad = [
+    [{ id: 4, quantity: 1 }],
+    [{ id: 4, quantity: 1, size: 'Huge' }],
+    [{ id: 4, quantity: 1, size: 'Small', extras: ['Gold'] }],
+    [{ id: 4, quantity: 1, size: 'Small', extras: ['Cheese', 'Cheese'] }],
+    [{ id: 4, quantity: 1, size: 'Small', extras: ['Cheese', 'Olives'] }, { id: 4, quantity: 1, size: 'Small', extras: ['Olives', 'Cheese'] }],
+    [{ id: 1, quantity: 1, size: 'Large' }],
+  ]
+  for (const lines of bad) assert.ok('error' in priceOrder([...menu, pizza], lines, rules), JSON.stringify(lines))
+})
+
+test('takes an offer off the food, not off delivery, once the food reaches its minimum', () => {
+  const offer = { offerPercent: 10, offerMinimum: 2000 }
+  const small = priceOrder(menu, [{ id: 1, quantity: 1 }], { ...rules, ...offer })
+  assert.ok('lines' in small)
+  assert.equal(small.discount, 0)
+  const big = priceOrder(menu, [{ id: 1, quantity: 2 }], { ...rules, ...offer })
+  assert.ok('lines' in big)
+  assert.equal(big.discount, 370)
+  assert.equal(big.total, 3700 - 370 + 150)
+})
+
+test('a cart key keeps the choices, and an old plain key still works', () => {
+  assert.equal(lineKey(4), '4')
+  assert.equal(lineKey(4, 'Large', ['Olives', 'Cheese']), lineKey(4, 'Large', ['Cheese', 'Olives']))
+  const lines = cartLines({ '1': 2, [lineKey(4, 'Large', ['Cheese'])]: 1, [lineKey(4, 'Gone')]: 3, junk: 1 }, [...menu, pizza])
+  assert.deepEqual(lines.map((l) => [l.item.id, l.quantity, l.price]), [[1, 2, 1850], [4, 1, 1200]])
+})
+
+test('reads option lines typed by a restaurant', () => {
+  assert.deepEqual(parseOptionLines('Small 6.50\n\n Extra large £12 '), [{ name: 'Small', price: 650 }, { name: 'Extra large', price: 1200 }])
+  assert.equal(parseOptionLines('Small'), null)
+  assert.equal(parseOptionLines('A 1\na 2'), null)
 })

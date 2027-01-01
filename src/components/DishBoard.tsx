@@ -14,6 +14,7 @@ export type Dish = {
   restaurant: { id: number; name: string; slug: string }
   image: { src: string; alt: string } | null
   fallback: string
+  choices: boolean
 }
 
 const PAGE = 10
@@ -53,6 +54,9 @@ function Card({ dish }: { dish: Dish }) {
       <h3 className="text-sm font-bold leading-snug"><Link href={href} className="hover:text-flame">{dish.name}</Link></h3>
       <p className="truncate text-xs text-fog">{dish.restaurant.name}</p>
       <p className="mt-1 font-extrabold">{dish.price}</p>
+      {dish.choices ? (
+        <Link href={href} className="mt-auto rounded-full bg-card2 py-1.5 text-center text-sm font-bold hover:bg-white/10">Choose options</Link>
+      ) : (
       <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-1.5">
         <span className="flex items-center rounded-full bg-card2">
           <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label={`One less ${dish.name}`} className={step}><Minus size={13} weight="bold" /></button>
@@ -63,6 +67,7 @@ function Card({ dish }: { dish: Dish }) {
           {added ? <Check size={18} weight="bold" /> : <ShoppingCart size={18} weight="bold" />}
         </button>
       </div>
+      )}
       <p role="status" className="sr-only">{added ? `${dish.name} added to your order` : ''}</p>
     </li>
   )

@@ -54,6 +54,7 @@ export async function placeCallOrder(input: unknown): Promise<{ code: string } |
   const read = readCustomer(data.customer, fulfilment)
   if ('error' in read) return { error: read.error }
 
+  const wantedAt = typeof data.wantedAt === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(data.wantedAt) ? data.wantedAt : ''
   const saved = async () => (await db.select({ code: orders.code }).from(orders).where(eq(orders.requestId, requestId)))[0]
   const existing = await saved()
   if (existing) return { code: existing.code }
@@ -62,7 +63,7 @@ export async function placeCallOrder(input: unknown): Promise<{ code: string } |
   if (!restaurant) return { error: 'Choose a restaurant.' }
   if (fulfilment === 'collection' && !restaurant.collection) return { error: 'This restaurant does not offer collection.' }
   const menu = await db
-    .select({ id: dishes.id, name: dishes.name, price: dishes.price, available: dishes.available })
+    .select({ id: dishes.id, name: dishes.name, price: dishes.price, available: dishes.available, options: dishes.options })
     .from(dishes)
     .innerJoin(categories, eq(dishes.categoryId, categories.id))
     .where(eq(dishes.restaurantId, restaurant.id))
@@ -72,7 +73,7 @@ export async function placeCallOrder(input: unknown): Promise<{ code: string } |
   if (priced.total !== data.expectedTotal) return { error: 'Prices changed. Reload the page and check the total.' }
 
   try {
-    const order = await saveOrder({ restaurant, customer: read.customer, priced, source: 'call', fulfilment, requestId })
+    const order = await saveOrder({ restaurant, customer: read.customer, priced, source: 'call', fulfilment, requestId, wantedAt })
     revalidatePath('/orders')
     return { code: order.code }
   } catch (error) {

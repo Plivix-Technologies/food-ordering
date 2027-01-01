@@ -9,6 +9,9 @@ Online ordering for an agency that takes food orders for restaurants. Next.js an
 - `/orders` order desk: all orders, confirm, cancel, delivered, phone orders
 - Customers choose delivery or collection. Collection has no delivery fee, minimum or address; each restaurant can switch it off
 - `/partner` each restaurant's own menu, hours, orders and receipts
+- Dishes can have sizes, extras and allergens; a restaurant can run a percentage offer
+- Customers can ask for a later time today, order again, and review a delivered order (the agency can hide reviews)
+- Sales reports for the agency (`/admin/reports`) and for each restaurant (`/partner/reports`)
 
 ## Run it on your computer
 

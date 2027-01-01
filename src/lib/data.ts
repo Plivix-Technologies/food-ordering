@@ -1,6 +1,6 @@
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, avg, count, desc, eq } from 'drizzle-orm'
 import { cache } from 'react'
-import { categories, cuisines, db, dishes, restaurantCuisines, restaurants, settings } from '../db'
+import { categories, cuisines, db, dishes, restaurantCuisines, orders, restaurants, reviews, settings } from '../db'
 
 /* What the public website may see. Commission and the restaurant's phone never leave this file. */
 
@@ -19,15 +19,18 @@ export const getHome = cache(async () => {
 export const getCuisines = () => db.select().from(cuisines).orderBy(asc(cuisines.sort), asc(cuisines.name))
 
 export const getRestaurants = cache(async () => {
-  const [rows, links] = await Promise.all([
+  const [rows, links, ratings] = await Promise.all([
     db.select().from(restaurants).where(eq(restaurants.published, true)).orderBy(asc(restaurants.name)),
     db.select({ restaurantId: restaurantCuisines.restaurantId, name: cuisines.name, slug: cuisines.slug })
       .from(restaurantCuisines)
       .innerJoin(cuisines, eq(cuisines.id, restaurantCuisines.cuisineId))
       .orderBy(asc(cuisines.sort)),
+    db.select({ restaurantId: reviews.restaurantId, average: avg(reviews.rating), count: count() }).from(reviews).where(eq(reviews.hidden, false)).groupBy(reviews.restaurantId),
   ])
+  const rated = new Map(ratings.map((x) => [x.restaurantId, { average: Number(x.average).toFixed(1), count: x.count }]))
   return rows.map(({ commissionType, commissionValue, phone, ...r }) => ({
     ...r,
+    rating: rated.get(r.id) ?? null,
     cover: picture(r.cover, r.name),
     cuisines: links.filter((l) => l.restaurantId === r.id),
   }))
@@ -65,4 +68,16 @@ export async function getDishes() {
   const picked: (typeof groups)[number] = []
   for (let i = 0; groups.some((g) => g[i]); i++) for (const g of groups) if (g[i]) picked.push(g[i])
   return picked
+}
+
+// The newest reviews, with the customer's first name only.
+export async function getReviews(restaurantId: number) {
+  const rows = await db
+    .select({ id: reviews.id, rating: reviews.rating, comment: reviews.comment, name: orders.customerName })
+    .from(reviews)
+    .innerJoin(orders, eq(orders.id, reviews.orderId))
+    .where(and(eq(reviews.restaurantId, restaurantId), eq(reviews.hidden, false)))
+    .orderBy(desc(reviews.createdAt))
+    .limit(12)
+  return rows.map((r) => ({ ...r, name: r.name.trim().split(/\s+/)[0] }))
 }

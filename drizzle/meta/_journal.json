@@ -15,6 +15,13 @@
       "when": 1798807902663,
       "tag": "0001_flashy_quentin_quire",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798821236518,
+      "tag": "0002_nosy_nekra",
+      "breakpoints": true
     }
   ]
 }

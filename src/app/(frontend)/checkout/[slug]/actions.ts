@@ -3,7 +3,7 @@
 import { and, eq } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { db, dishes, orders, restaurants } from '@/db'
-import { isOpen } from '@/lib/hours'
+import { isOpen, timeSlots } from '@/lib/hours'
 import { tooMany } from '@/lib/limit'
 import { priceOrder, readCustomer, readFulfilment, rulesFor } from '@/lib/order'
 import { saveOrder } from '@/lib/save-order'
@@ -31,6 +31,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
 
   if (fulfilment === 'collection' && !restaurant.collection) return { error: `${restaurant.name} does not offer collection. Choose delivery.` }
 
+  // The list is counted from ten minutes ago, so a time picked just before it dropped off still counts.
+  const wantedAt = typeof data.wantedAt === 'string' ? data.wantedAt : ''
+  if (wantedAt && !timeSlots(restaurant, new Date(Date.now() - 10 * 60_000)).includes(wantedAt)) return { error: 'That time is no longer available. Choose another.', field: 'wantedAt' }
+
   const menu = await db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id))
   const priced = priceOrder(menu, data.lines, rulesFor(restaurant, fulfilment))
   if ('error' in priced) return priced
@@ -41,6 +45,6 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { error: 'Too many orders in a short time. Wait a few minutes, or call us.' }
   }
 
-  const order = await saveOrder({ restaurant, customer, priced, source: 'web', fulfilment, requestId })
+  const order = await saveOrder({ restaurant, customer, priced, source: 'web', fulfilment, requestId, wantedAt })
   return { token: order.token }
 }

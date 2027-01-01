@@ -18,6 +18,9 @@ export async function saveDetails(restaurantId: number, form: FormData): Promise
   const minutes = text('deliveryMinutes', 3)
   if (minutes && !/^\d+$/.test(minutes)) return 'Delivery time is a number of minutes.'
   const availability = text('availability', 6)
+  const percent = text('offerPercent', 2) || '0'
+  const offerMinimum = parsePounds(text('offerMinimum', 10) || '0')
+  if (!/^\d+$/.test(percent) || Number(percent) > 90 || offerMinimum === null) return 'The offer is a whole percentage from 0 to 90, with a food total in pounds.'
 
   let cover: string | null
   try {
@@ -33,6 +36,8 @@ export async function saveDetails(restaurantId: number, form: FormData): Promise
     deliveryFee,
     minimumOrder,
     collection: form.get('collection') === 'on',
+    offerPercent: Number(percent),
+    offerMinimum,
     deliveryMinutes: minutes ? Number(minutes) : null,
     opensAt,
     closesAt,

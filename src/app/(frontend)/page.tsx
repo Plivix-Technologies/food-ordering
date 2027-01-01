@@ -8,6 +8,7 @@ import { art } from '@/lib/art'
 import { getCuisines, getDishes, getHome, getRestaurants, picture } from '@/lib/data'
 import { gbp } from '@/lib/money'
 import { isOpen } from '@/lib/hours'
+import { hasOptions } from '@/lib/order'
 
 type Params = { q?: string; cuisine?: string; open?: string }
 
@@ -30,7 +31,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     id: d.id,
     name: d.name,
     description: d.description,
-    price: gbp(d.price),
+    price: `${d.options.sizes.length > 1 ? 'From ' : ''}${gbp(d.price)}`,
+    choices: hasOptions(d.options),
     amount: d.price,
     featured: d.showOnHome,
     category: d.category,

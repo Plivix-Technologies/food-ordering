@@ -5,7 +5,9 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { FormState } from '@/components/panel/ActionForm'
 import { categories, db, dishes } from '@/db'
+import { ALLERGENS } from '@/lib/allergens'
 import { parsePounds } from '@/lib/money'
+import { parseOptionLines } from '@/lib/order'
 import { requirePartner } from '@/lib/partner'
 import { saveImage } from '@/lib/upload'
 
@@ -64,9 +66,14 @@ export async function saveDish(form: FormData): Promise<FormState> {
   const { restaurant } = await requirePartner()
   const dishId = id(form.get('id'))
   const name = text(form, 'name', 80)
-  const price = parsePounds(form.get('price'))
   if (!name) return { error: 'Enter the name of the dish.' }
+  const sizes = parseOptionLines(text(form, 'sizes', 2000))
+  const extras = parseOptionLines(text(form, 'extras', 2000))
+  if (!sizes || !extras) return { error: 'Write each size or extra on its own line with its price, for example: Large 9.50. Do not repeat a name.' }
+  // With sizes, the dish shows the cheapest one.
+  const price = sizes.length ? Math.min(...sizes.map((s) => s.price)) : parsePounds(form.get('price'))
   if (price === null) return { error: 'Enter the price in pounds, for example 4.50.' }
+  const allergens = ALLERGENS.filter((a) => form.getAll('allergen').includes(a))
   const [category] = await db.select().from(categories).where(and(eq(categories.id, id(form.get('categoryId'))), eq(categories.restaurantId, restaurant.id)))
   if (!category) return { error: 'Choose a category.' }
 
@@ -79,6 +86,8 @@ export async function saveDish(form: FormData): Promise<FormState> {
   const values = {
     name,
     price,
+    options: { sizes, extras },
+    allergens,
     categoryId: category.id,
     description: text(form, 'description', 300),
     available: form.get('available') === 'on',
