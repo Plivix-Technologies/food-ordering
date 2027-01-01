@@ -27,22 +27,25 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
     <section aria-roledescription="carousel" aria-label="Featured" className="slate overflow-hidden">
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-10 sm:px-6 md:min-h-[34rem] md:grid-cols-[1fr_1.1fr] md:py-14">
         <div aria-live="polite" className="order-2 md:order-1">
+          <div key={at} className="hero-text">
           <h1 className="max-w-xl text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">{slide.title}</h1>
           <p className="mt-5 max-w-md text-fog sm:text-lg">{slide.text}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={slide.primary[1]} className="rounded-full bg-red px-7 py-3.5 font-bold text-white hover:bg-red-deep">{slide.primary[0]}</Link>
             <Link href={slide.secondary[1]} className="rounded-full border border-white/30 px-7 py-3.5 font-bold hover:border-white">{slide.secondary[0]}</Link>
           </div>
+          </div>
         </div>
 
         <div className="relative order-1 md:order-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={at}
-            src={slide.image?.src ?? slide.fallback}
-            alt={slide.image?.alt ?? ''}
-            className={`mx-auto h-64 w-full sm:h-96 ${slide.image ? 'rounded-3xl object-cover' : 'food-shadow object-contain'}`}
-          />
+          <div key={at} className="plate-in">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.image?.src ?? slide.fallback}
+              alt={slide.image?.alt ?? ''}
+              className={`mx-auto h-64 w-full sm:h-96 ${slide.image ? 'rounded-3xl object-cover' : 'drift food-shadow object-contain'}`}
+            />
+          </div>
           {slide.price && <p className="absolute left-2 top-2 rounded-full bg-red px-5 py-2 text-lg font-extrabold text-white sm:left-6">{slide.price}</p>}
         </div>
 

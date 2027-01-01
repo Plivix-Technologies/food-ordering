@@ -4,6 +4,7 @@ import { MagnifyingGlass, Minus, Plus, ShoppingBag, Trash } from '@phosphor-icon
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { art } from '@/lib/art'
+import { flyToCart } from '@/lib/fly'
 import { gbp } from '@/lib/money'
 import { cartLines, discountFor, type DishOptions, hasOptions } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
@@ -98,7 +99,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
 
   return (
     <>
-      <nav aria-label="Menu categories" className="pointer-events-none sticky top-16 z-10 mx-auto max-w-7xl px-4 pt-1 sm:px-6">
+      <nav aria-label="Menu categories" className="under-header pointer-events-none sticky top-16 z-10 mx-auto max-w-7xl px-4 pt-1 sm:px-6">
         <div className="no-scrollbar pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/12 bg-card/95 p-1 shadow-xl shadow-black/40 backdrop-blur">
           <label className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-card2 px-3">
             <MagnifyingGlass size={17} aria-hidden />
@@ -118,8 +119,8 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
               <h2 className="text-xl">{s.name}</h2>
               <ul className="mt-2 grid gap-2 md:grid-cols-2">
                 {s.items.map((i) => (
-                  <li key={i.id} className={`flex gap-3 rounded-2xl bg-card p-2 ${i.available ? '' : 'opacity-60'}`}>
-                    <Picture image={i.image} fallback={art(i.name, s.name)} className="size-20 shrink-0 rounded-xl" />
+                  <li key={i.id} data-dish={i.id} className={`flex gap-3 rounded-2xl bg-card p-2 ${i.available ? '' : 'opacity-60'}`}>
+                    <Picture reveal image={i.image} fallback={art(i.name, s.name)} className="size-20 shrink-0 rounded-xl" />
                     <div className="flex min-w-0 flex-1 flex-col">
                       <h3 className="font-bold leading-snug">{i.name}</h3>
                       <p className="line-clamp-1 text-sm text-fog">{i.description}</p>
@@ -127,7 +128,11 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                       <div className="mt-auto flex items-center justify-between pt-1">
                         <span className="font-extrabold">{i.options.sizes.length > 1 && <span className="text-xs font-medium text-fog">from </span>}{gbp(i.price)}</span>
                         {i.available ? (
-                          <button type="button" onClick={() => (hasOptions(i.options) ? setPicking(i) : change(String(i.id), 1))} aria-label={`Add ${i.name}`} className="grid size-8 place-items-center rounded-full bg-red text-white hover:bg-red-deep">
+                          <button type="button" onClick={(e) => {
+                            if (hasOptions(i.options)) return setPicking(i)
+                            change(String(i.id), 1)
+                            flyToCart(e.currentTarget.closest('li')?.querySelector('img'))
+                          }} aria-label={`Add ${i.name}`} className="grid size-8 place-items-center rounded-full bg-red text-white hover:bg-red-deep">
                             <Plus size={16} weight="bold" />
                           </button>
                         ) : (
@@ -199,7 +204,10 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
         </a>
       )}
 
-      {picking && <OptionPicker dish={picking} onAdd={change} onClose={() => setPicking(null)} />}
+      {picking && <OptionPicker dish={picking} onAdd={(key, quantity) => {
+        change(key, quantity)
+        flyToCart(document.querySelector<HTMLImageElement>(`[data-dish="${picking.id}"] img`))
+      }} onClose={() => setPicking(null)} />}
     </>
   )
 }

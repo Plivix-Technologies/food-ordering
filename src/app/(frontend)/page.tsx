@@ -113,7 +113,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
                 ))}
               </ul>
             </div>
-            <Picture image={promo} fallback="/cut/karahi.webp" className="hidden h-56 w-full rounded-2xl md:block" />
+            <Picture reveal image={promo} fallback="/cut/karahi.webp" className="hidden h-56 w-full rounded-2xl md:block" />
           </div>
         </section>
       )}

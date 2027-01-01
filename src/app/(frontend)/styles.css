@@ -40,7 +40,7 @@ h1, h2 { font-family: var(--font-display); }
 body.site { background: var(--color-coal); color: var(--color-snow); color-scheme: dark; }
 html:has(body.site) { scroll-padding-top: 4rem; }
 /* The first dark band runs up behind the floating navigation */
-.site main > section.slate:first-child { margin-top: -4rem; padding-top: 4rem; }
+.site .page > section.slate:first-child { margin-top: -4rem; padding-top: 4rem; }
 .site h1, .site h2 { font-family: var(--font-bold-head); font-weight: 800; letter-spacing: -0.015em; }
 .site :focus-visible { outline-color: var(--color-snow); }
 /* Fine stone grain for the dark bands */
@@ -50,7 +50,34 @@ html:has(body.site) { scroll-padding-top: 4rem; }
 }
 .food-shadow { filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.55)); }
 
+:root { --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Movement on the website. Motion.tsx handles what happens on scroll. */
+.site main { overflow-x: clip; }
+.site main h2[data-wait], .site main img[data-wait] { opacity: 0; }
+.site > header { transition: translate 0.38s var(--ease-expo), visibility 0.38s; }
+.site > header[data-away] { translate: 0 -101%; visibility: hidden; }
+.under-header { transition: top 0.38s var(--ease-expo); }
+body[data-away] .under-header { top: 0; }
+
+@keyframes page-in { from { opacity: 0; translate: 56px 0; } }
+@keyframes heading-rise { from { translate: 0 100%; clip-path: inset(0 0 100% 0); } to { translate: 0 0; clip-path: inset(0 0 -20% 0); } }
+@keyframes rise-in { from { opacity: 0; translate: 0 24px; } }
+@keyframes plate-in { from { opacity: 0; translate: 80px 0; scale: 0.92; } }
+@keyframes drift { from { transform: translate(-1.2%, -1%) scale(1); } to { transform: translate(1.2%, 1.2%) scale(1.05) rotate(0.8deg); } }
+@keyframes count-pop { 0% { scale: 0.3; } 60% { scale: 1.25; } }
+
+.page-in { animation: page-in 0.42s var(--ease-expo) backwards; }
+.hero-text h1 { animation: heading-rise 0.9s var(--ease-expo) backwards; }
+.hero-text > p { animation: rise-in 0.8s var(--ease-expo) 0.2s backwards; }
+.hero-text > div { animation: rise-in 0.8s var(--ease-expo) 0.35s backwards; }
+.plate-in { animation: plate-in 1s var(--ease-expo) backwards; }
+.drift { animation: drift 14s ease-in-out infinite alternate; }
+.rise-in { animation: rise-in 0.4s var(--ease-expo) backwards; }
+.count-pop { animation: count-pop 0.35s var(--ease-expo); }
+
 @media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }

@@ -3,6 +3,7 @@
 import { Check, Minus, Plus, ShoppingCart } from '@phosphor-icons/react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { flyToCart } from '@/lib/fly'
 import { Picture } from './Picture'
 
 export type Dish = {
@@ -40,9 +41,10 @@ function Card({ dish }: { dish: Dish }) {
   const href = `/restaurant/${dish.restaurant.slug}`
   const step = 'grid size-7 place-items-center rounded-full hover:bg-white/10'
 
-  const add = () => {
+  const add = (button: HTMLElement) => {
     // Without storage the order cannot be kept here, so open the menu instead.
     if (!addToCart(dish, quantity)) return window.location.assign(href)
+    flyToCart(button.closest('li')?.querySelector('img'))
     setAdded(true)
     setQuantity(1)
     setTimeout(() => setAdded(false), 1800)
@@ -50,7 +52,7 @@ function Card({ dish }: { dish: Dish }) {
 
   return (
     <li className="flex flex-col rounded-2xl bg-card p-2.5">
-      <Picture image={dish.image} fallback={dish.fallback} className="mb-2 h-24 w-full rounded-xl sm:h-28" />
+      <Picture reveal image={dish.image} fallback={dish.fallback} className="mb-2 h-24 w-full rounded-xl sm:h-28" />
       <h3 className="text-sm font-bold leading-snug"><Link href={href} className="hover:text-flame">{dish.name}</Link></h3>
       <p className="truncate text-xs text-fog">{dish.restaurant.name}</p>
       <p className="mt-1 font-extrabold">{dish.price}</p>
@@ -63,7 +65,7 @@ function Card({ dish }: { dish: Dish }) {
           <span className="w-5 text-center text-sm font-bold">{quantity}</span>
           <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} aria-label={`One more ${dish.name}`} className={step}><Plus size={13} weight="bold" /></button>
         </span>
-        <button type="button" onClick={add} aria-label={`Add ${dish.name} to your order`} className="grid h-7 w-10 place-items-center rounded-full bg-leaf text-white hover:brightness-110">
+        <button type="button" onClick={(e) => add(e.currentTarget)} aria-label={`Add ${dish.name} to your order`} className="grid h-7 w-10 place-items-center rounded-full bg-leaf text-white hover:brightness-110">
           {added ? <Check size={18} weight="bold" /> : <ShoppingCart size={18} weight="bold" />}
         </button>
       </div>

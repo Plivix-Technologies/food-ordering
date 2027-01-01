@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 import { ForkKnife, Phone } from '@phosphor-icons/react/dist/ssr'
 import { CartButton } from '@/components/CartButton'
+import { Motion } from '@/components/Motion'
 import { getCuisines, getHome } from '@/lib/data'
 import './styles.css'
 
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main>{children}</main>
+        <Motion />
         <footer className="border-t border-white/10 bg-[#0d0d10] text-snow">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 text-sm sm:px-6 lg:grid-cols-4">
             <div>
