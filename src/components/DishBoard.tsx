@@ -75,7 +75,7 @@ function Card({ dish }: { dish: Dish }) {
   )
 }
 
-export function DishBoard({ dishes }: { dishes: Dish[] }) {
+export function DishBoard({ dishes, heading: Heading = 'h2' }: { dishes: Dish[]; heading?: 'h1' | 'h2' }) {
   const categories = [...new Set(dishes.map((d) => d.category))]
   const [category, setCategory] = useState('')
   const [limit, setLimit] = useState(PAGE)
@@ -88,7 +88,7 @@ export function DishBoard({ dishes }: { dishes: Dish[] }) {
 
   return (
     <section aria-labelledby="menu-title" className="pt-6">
-      <h1 id="menu-title" className="text-2xl uppercase">Menu</h1>
+      <Heading id="menu-title" className="text-2xl uppercase">Menu</Heading>
       <div className="no-scrollbar mt-2 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-1">
         {['', ...categories].map((name) => (
           <button key={name} type="button" aria-pressed={category === name} onClick={() => pick(name)} className={tab(category === name)}>{name || 'All'}</button>
