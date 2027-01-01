@@ -7,12 +7,14 @@ import { type DishOptions, lineKey, unitPrice } from '@/lib/order'
 
 export type Pickable = { id: number; name: string; price: number; options: DishOptions }
 
-/* Asks for the size and extras before a dish goes into the order. */
-export function OptionPicker({ dish, onAdd, onClose }: { dish: Pickable; onAdd: (key: string, quantity: number) => void; onClose: () => void }) {
+export type Chosen = { size: string; extras: string[]; quantity: number }
+
+/* Asks for the size and extras before a dish goes into the order. `chosen` is set when changing a cart line. */
+export function OptionPicker({ dish, chosen, onAdd, onClose }: { dish: Pickable; chosen?: Chosen; onAdd: (key: string, quantity: number) => void; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [size, setSize] = useState(dish.options.sizes[0]?.name ?? '')
-  const [extras, setExtras] = useState<string[]>([])
-  const [quantity, setQuantity] = useState(1)
+  const [size, setSize] = useState(chosen?.size ?? dish.options.sizes[0]?.name ?? '')
+  const [extras, setExtras] = useState<string[]>(chosen?.extras ?? [])
+  const [quantity, setQuantity] = useState(chosen?.quantity ?? 1)
   const price = unitPrice(dish, size, extras) ?? dish.price
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export function OptionPicker({ dish, onAdd, onClose }: { dish: Pickable; onAdd: 
           <span className="w-6 text-center font-bold">{quantity}</span>
           <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} aria-label="One more" className={step}><Plus size={14} weight="bold" /></button>
         </span>
-        <button type="button" onClick={() => { onAdd(lineKey(dish.id, size, extras), quantity); onClose() }} className="flex-1 rounded-full bg-red py-2.5 font-extrabold text-white hover:bg-red-deep">Add {gbp(price * quantity)}</button>
+        <button type="button" onClick={() => { onAdd(lineKey(dish.id, size, extras), quantity); onClose() }} className="flex-1 rounded-full bg-red py-2.5 font-extrabold text-white hover:bg-red-deep">{chosen ? 'Update' : 'Add'} {gbp(price * quantity)}</button>
       </div>
     </dialog>
   )

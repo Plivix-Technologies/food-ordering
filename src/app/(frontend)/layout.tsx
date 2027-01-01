@@ -36,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className="site">
+        <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:font-bold focus:text-coal">Skip to content</a>
         {/* A floating pill that stays with the visitor while the page scrolls under it. */}
         <header className="pointer-events-none sticky top-0 z-30 flex items-center justify-center px-3 py-1.5 md:h-16 md:py-0 sm:px-6">
           <div className="pointer-events-auto flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-3xl border border-white/12 bg-card/95 p-1 shadow-xl shadow-black/40 backdrop-blur md:w-auto md:flex-nowrap md:rounded-full">
@@ -54,7 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </header>
-        <main>{children}</main>
+        <main id="content" tabIndex={-1} className="outline-none">{children}</main>
         <Motion />
         <footer className="border-t border-white/10 bg-[#0d0d10] text-snow">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 text-sm sm:px-6 lg:grid-cols-4">

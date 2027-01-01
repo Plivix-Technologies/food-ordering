@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { MagnifyingGlass, MapPin } from '@phosphor-icons/react/dist/ssr'
+import { RememberPostcode } from '@/components/RememberPostcode'
 import { RestaurantCard } from '@/components/RestaurantCard'
 import { art } from '@/lib/art'
 import { browse, readDistrict, type Filters } from '@/lib/browse'
 import { getCuisines, getDishes, getRestaurants } from '@/lib/data'
+import { normalizePostcode } from '@/lib/order'
 
 export type { Filters }
 
@@ -45,6 +47,7 @@ export async function RestaurantList({ heading: Heading = 'h2', ...filters }: Fi
           <button className="rounded-full bg-red px-4 text-sm font-bold text-white hover:bg-red-deep">Search</button>
         </form>
       </div>
+      {normalizePostcode(active.postcode ?? '') && <RememberPostcode value={normalizePostcode(active.postcode!)!} />}
       {active.postcode && !district && <p role="alert" className="mt-2 text-sm text-flame">That does not look like a UK postcode. Try something like BB5 1AB.</p>}
 
       <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto" aria-label="Cuisines">
@@ -79,7 +82,7 @@ export async function RestaurantList({ heading: Heading = 'h2', ...filters }: Fi
           </div>
         </nav>
         {shown.length === 0 ? (
-          <p className="text-fog">No restaurant matches this. Clear the filters to see all of them.</p>
+          <p className="text-fog">No restaurant matches this. <Link href="/restaurants" className="font-bold text-flame underline">Clear filters and show all</Link></p>
         ) : (
           <div className="grid h-fit grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
             {shown.map((r) => (

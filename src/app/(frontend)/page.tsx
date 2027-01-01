@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { DishBoard } from '@/components/DishBoard'
 import { HeroSlider, type Slide } from '@/components/HeroSlider'
 import { HowItWorks } from '@/components/HowItWorks'
+import { LastOrder } from '@/components/LastOrder'
 import { RestaurantList } from '@/components/RestaurantList'
 import { getHome, picture } from '@/lib/data'
 import { getDishCards } from '@/lib/dish-cards'
@@ -31,6 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <>
       <HeroSlider slides={slides} />
       <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
+        <LastOrder />
         {cards.length > 0 && <DishBoard dishes={cards} />}
         <RestaurantList />
       </div>

@@ -22,6 +22,8 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
       <h1 className="mt-1 text-2xl">Checkout <span className="text-base font-medium text-fog">{r.name}</span></h1>
       <CheckoutForm
         slug={slug}
+        name={r.name}
+        postcodes={r.postcodes}
         restaurantId={r.id}
         deliveryFee={r.deliveryFee}
         minimumOrder={r.minimumOrder}

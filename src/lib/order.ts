@@ -126,20 +126,35 @@ export function normalizePostcode(value: string): string | null {
   return match ? `${match[1]} ${match[2]}` : null
 }
 
+// What is wrong with one checkout field, or '' when it is fine. The form and the server share this.
+export function fieldProblem(field: keyof Customer, value: string): string {
+  const text = value.trim()
+  if (field === 'name') return text.length < 2 ? 'Enter your name.' : ''
+  if (field === 'phone') return normalizePhone(text.slice(0, 25)) ? '' : 'Enter a phone number we can call, for example 07400 123456.'
+  if (field === 'address') return text.length < 8 ? 'Enter the full delivery address, with house number and street.' : ''
+  if (field === 'postcode') return normalizePostcode(text.slice(0, 12)) ? '' : 'Enter a UK postcode, for example M1 4BT.'
+  return ''
+}
+
 export function readCustomer(input: unknown, fulfilment: Fulfilment = 'delivery'): { error: string; field: keyof Customer } | { customer: Customer } {
   const data = (input ?? {}) as Record<string, unknown>
   const text = (key: string, max: number) => (typeof data[key] === 'string' ? (data[key] as string).trim().slice(0, max) : '')
-  const name = text('name', 80)
-  const address = text('address', 300)
-  const phone = normalizePhone(text('phone', 25))
-  const postcode = normalizePostcode(text('postcode', 12))
-  if (name.length < 2) return { error: 'Enter your name.', field: 'name' }
-  if (!phone) return { error: 'Enter a phone number we can call, for example 07400 123456.', field: 'phone' }
   // A collection order needs no address.
-  if (fulfilment === 'collection') return { customer: { name, phone, address: '', postcode: '', note: text('note', 300) } }
-  if (address.length < 8) return { error: 'Enter the full delivery address, with house number and street.', field: 'address' }
-  if (!postcode) return { error: 'Enter a UK postcode, for example M1 4BT.', field: 'postcode' }
-  return { customer: { name, phone, address, postcode, note: text('note', 300) } }
+  const needed: (keyof Customer)[] = fulfilment === 'collection' ? ['name', 'phone'] : ['name', 'phone', 'address', 'postcode']
+  for (const field of needed) {
+    const error = fieldProblem(field, text(field, 300))
+    if (error) return { error, field }
+  }
+  const delivery = fulfilment === 'delivery'
+  return {
+    customer: {
+      name: text('name', 80),
+      phone: normalizePhone(text('phone', 25))!,
+      address: delivery ? text('address', 300) : '',
+      postcode: delivery ? normalizePostcode(text('postcode', 12))! : '',
+      note: text('note', 300),
+    },
+  }
 }
 
 // Percent commission is held in basis points (1250 = 12.5%), fixed commission in pence.

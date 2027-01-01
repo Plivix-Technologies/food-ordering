@@ -55,7 +55,9 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
       </div>
 
       {rows.length === 0 ? (
-        <p className="card text-center text-muted">No orders here.</p>
+        <p className="card text-center text-muted">
+          {q || restaurantId ? <>No orders match this filter. <Link href={`/orders?status=${status}`} className="font-semibold text-brand underline">Clear filter</Link></> : status === 'new' ? 'No new orders. This screen rings when one arrives.' : 'No orders here.'}
+        </p>
       ) : (
         <ul className="card !p-0">
           {rows.map((o) => (

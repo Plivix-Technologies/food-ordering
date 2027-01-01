@@ -1,4 +1,5 @@
 import { Printer } from '@phosphor-icons/react/dist/ssr'
+import Link from 'next/link'
 import { OrderAlert } from '@/components/orders/OrderAlert'
 import { OrderRow } from '@/components/orders/OrderRow'
 import { Pager, Tabs } from '@/components/panel/List'
@@ -46,7 +47,9 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
       </div>
 
       {rows.length === 0 ? (
-        <p className="card text-center text-muted">No orders here.</p>
+        <p className="card text-center text-muted">
+          {q ? <>No orders match “{q}”. <Link href={`/partner/orders?status=${status}`} className="font-semibold text-brand underline">Clear search</Link></> : 'No orders here.'}
+        </p>
       ) : (
         <ul className="card !p-0">
           {rows.map((o) => (
