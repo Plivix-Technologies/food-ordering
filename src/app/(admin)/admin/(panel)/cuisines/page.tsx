@@ -1,14 +1,17 @@
-import { asc } from 'drizzle-orm'
 import { ActionForm } from '@/components/panel/ActionForm'
 import { ConfirmButton } from '@/components/panel/ConfirmButton'
+import { ExportLink, ListBar, pageHref, Pager } from '@/components/panel/List'
 import { PageHead } from '@/components/panel/Shell'
-import { cuisines, db } from '@/db'
+import { cuisineList } from '@/lib/admin-lists'
 import { requireAdmin } from '@/lib/staff'
+import { paginate, readQuery } from '@/lib/table'
 import { saveCuisine } from './actions'
 
-export default async function Cuisines() {
+export default async function Cuisines({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   await requireAdmin()
-  const rows = await db.select().from(cuisines).orderBy(asc(cuisines.sort), asc(cuisines.name))
+  const params = await searchParams
+  const q = readQuery(params.q)
+  const { rows, page, pages, total } = paginate(await cuisineList(q), Number(params.page), 15)
   return (
     <div className="max-w-2xl">
       <PageHead title="Cuisines" note="The filters customers see above the restaurants." />
@@ -16,7 +19,11 @@ export default async function Cuisines() {
         <label className="field min-w-52 flex-1">New cuisine<input className="input" name="name" maxLength={40} required /></label>
         <button className="btn btn-brand h-11">Add</button>
       </ActionForm>
+      <ListBar path="/admin/cuisines" q={q} placeholder="Cuisine name">
+        <ExportLink href={pageHref('/admin/export/cuisines', { q })} />
+      </ListBar>
       <ul className="card divide-y divide-line p-0">
+        {rows.length === 0 && <li className="p-3 text-center text-sm text-muted">No cuisine matches.</li>}
         {rows.map((c) => (
           <li key={c.id} className="px-3 py-1.5">
             <ActionForm action={saveCuisine} className="flex flex-wrap items-center gap-2">
@@ -28,6 +35,7 @@ export default async function Cuisines() {
           </li>
         ))}
       </ul>
+      <Pager page={page} pages={pages} total={total} noun="cuisines" href={(n) => pageHref('/admin/cuisines', { q, page: n })} />
     </div>
   )
 }

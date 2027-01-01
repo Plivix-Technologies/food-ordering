@@ -14,7 +14,7 @@ export const readPeriod = (value: unknown) => PERIODS.find((p) => p.key === valu
 const within = (days: number) => (days ? sql`(${orders.deliveredAt} at time zone 'Europe/London')::date > (now() at time zone 'Europe/London')::date - ${days}::int` : undefined)
 
 /* Delivered orders only. A restaurant passes its own id; commission is then not returned. */
-export async function salesReport(days: number, restaurantId?: number) {
+export async function salesReport(days: number, restaurantId?: number, allDishes = false) {
   const scope = and(eq(orders.status, 'delivered'), within(days), restaurantId ? eq(orders.restaurantId, restaurantId) : undefined)
   const [[totals], byRestaurant, dishes] = await Promise.all([
     db.select({ n: count(), food: sum(orders.subtotal), discount: sum(orders.discount), delivery: sum(orders.deliveryFee), total: sum(orders.total) }).from(orders).where(scope),
@@ -26,7 +26,7 @@ export async function salesReport(days: number, restaurantId?: number) {
       select item->>'name' as name, sum((item->>'quantity')::int) as quantity, sum((item->>'quantity')::int * (item->>'price')::int) as sales
       from ${orders}, jsonb_array_elements(${orders.items}) as item
       where ${scope}
-      group by 1 order by 2 desc, 3 desc limit 10`),
+      group by 1 order by 2 desc, 3 desc ${allDishes ? sql`` : sql`limit 10`}`),
   ])
   return {
     orders: totals.n,
@@ -38,3 +38,12 @@ export async function salesReport(days: number, restaurantId?: number) {
     dishes: dishes.rows.map((d) => ({ name: d.name, quantity: Number(d.quantity), sales: Number(d.sales) })),
   }
 }
+
+/* Every delivered order of the period, for the agency's export. */
+export const deliveredOrders = (days: number) =>
+  db
+    .select({ code: orders.code, deliveredAt: orders.deliveredAt, restaurant: restaurants.name, source: orders.source, fulfilment: orders.fulfilment, subtotal: orders.subtotal, discount: orders.discount, deliveryFee: orders.deliveryFee, total: orders.total, commission: orders.commission })
+    .from(orders)
+    .innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
+    .where(and(eq(orders.status, 'delivered'), within(days)))
+    .orderBy(desc(orders.deliveredAt))
