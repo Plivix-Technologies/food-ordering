@@ -12,9 +12,9 @@ export default async function Staff() {
   return (
     <div className="max-w-3xl">
       <PageHead title="Staff" note="Agency accounts. Administrators manage everything; order staff handle orders." />
-      <ul className="card mb-4 divide-y divide-line py-1">
+      <ul className="card mb-2 divide-y divide-line py-1">
         {rows.map((u) => (
-          <li key={u.id} className="py-3">
+          <li key={u.id} className="py-1.5">
             <ActionForm action={manageStaff} reset className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="userId" value={u.id} />
               <span className="min-w-48 flex-1"><span className="block text-sm font-medium">{u.name}</span><span className="block text-xs text-muted">{u.email}</span></span>
@@ -26,7 +26,7 @@ export default async function Staff() {
           </li>
         ))}
       </ul>
-      <ActionForm action={addStaff} reset className="card grid gap-3 sm:grid-cols-2">
+      <ActionForm action={addStaff} reset className="card grid gap-2 sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">New account</h2>
         <label className="field">Name<input className="input" name="name" required /></label>
         <label className="field">Email<input className="input" name="email" type="email" autoComplete="off" required /></label>

@@ -16,7 +16,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
         // The first item is the panel root, which every other path also starts with.
         const on = i === 0 ? path === href : path.startsWith(href)
         return (
-          <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${on ? 'bg-white/12 text-white' : 'text-white/70 hover:bg-white/6 hover:text-white'}`}>
+          <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm font-medium ${on ? 'bg-white/12 text-white' : 'text-white/70 hover:bg-white/6 hover:text-white'}`}>
             <Icon size={19} weight={on ? 'fill' : 'regular'} aria-hidden />{label}
           </Link>
         )

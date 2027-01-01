@@ -27,7 +27,7 @@ export default async function Website() {
       <PageHead title="Website" note="What customers see on the home page.">
         <a href="/" target="_blank" className="btn">View website</a>
       </PageHead>
-      <ActionForm action={saveWebsite} className="card mb-4 grid gap-4 sm:grid-cols-2">
+      <ActionForm action={saveWebsite} className="card mb-2 grid gap-4 sm:grid-cols-2">
         <label className="field">Brand name<input className="input" name="brandName" defaultValue={home.brandName} required /></label>
         <label className="field">Phone number for call orders<input className="input" name="orderPhone" type="tel" defaultValue={home.orderPhone} /></label>
         <label className="field sm:col-span-2">Headline<input className="input" name="headline" defaultValue={home.headline} required /></label>

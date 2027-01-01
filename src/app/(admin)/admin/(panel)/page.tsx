@@ -18,8 +18,8 @@ export default async function AdminHome() {
   const stat = (label: string, value: string | number, note: string) => (
     <div className="card">
       <span className="block text-sm text-muted">{label}</span>
-      <span className="mt-3 block text-2xl font-semibold">{value}</span>
-      <span className="mt-1 block text-xs text-muted">{note}</span>
+      <span className="block text-xl font-semibold">{value}</span>
+      <span className="block text-xs text-muted">{note}</span>
     </div>
   )
   return (
@@ -27,11 +27,11 @@ export default async function AdminHome() {
       <PageHead title="Home" note="Delivered orders of the last 30 days.">
         <Link href="/admin/restaurants" className="btn btn-brand">Restaurants</Link>
       </PageHead>
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr_1fr]">
-        <div className="rounded-2xl bg-side p-6 text-white lg:row-span-2">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr]">
+        <div className="col-span-2 rounded-xl bg-side p-4 text-white lg:col-span-1 lg:row-span-2">
           <p className="text-sm text-white/70">Agency commission</p>
-          <p className="mt-3 text-4xl font-semibold">{gbp(Number(sales.commission ?? 0))}</p>
-          <p className="mt-2 text-sm text-white/70">from {gbp(Number(sales.total ?? 0))} of sales</p>
+          <p className="mt-1 text-2xl font-semibold">{gbp(Number(sales.commission ?? 0))}</p>
+          <p className="text-xs text-white/70">from {gbp(Number(sales.total ?? 0))} of sales</p>
         </div>
         {stat('Delivered orders', sales.n, 'Last 30 days')}
         {stat('Waiting to be confirmed', waiting.n, 'New orders')}

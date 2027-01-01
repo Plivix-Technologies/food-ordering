@@ -18,6 +18,8 @@ export const restaurants = pgTable('restaurants', {
   deliveryFee: integer('delivery_fee').notNull().default(0),
   minimumOrder: integer('minimum_order').notNull().default(0),
   deliveryMinutes: integer('delivery_minutes'),
+  // Customers may order and pick up the food themselves.
+  collection: boolean('collection').notNull().default(true),
   opensAt: text('opens_at').notNull().default('12:00'),
   closesAt: text('closes_at').notNull().default('23:00'),
   availability: text('availability', { enum: ['auto', 'open', 'closed'] }).notNull().default('auto'),
@@ -93,6 +95,7 @@ export const orders = pgTable(
     restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'restrict' }),
     status: text('status', { enum: ['new', 'confirmed', 'delivered', 'cancelled'] }).notNull().default('new'),
     source: text('source', { enum: ['web', 'call'] }).notNull(),
+    fulfilment: text('fulfilment', { enum: ['delivery', 'collection'] }).notNull().default('delivery'),
     paymentMethod: text('payment_method', { enum: ['cash', 'card'] }).notNull().default('cash'),
     customerName: text('customer_name').notNull(),
     phone: text('phone').notNull(),

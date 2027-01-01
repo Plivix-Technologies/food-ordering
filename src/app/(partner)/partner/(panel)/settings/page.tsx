@@ -16,7 +16,7 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHead title="Profile and hours" note="To change the restaurant's name, ask the agency." />
-      <ActionForm action={saveSettings} className="flex max-w-3xl flex-col gap-4">
+      <ActionForm action={saveSettings} className="flex max-w-3xl flex-col gap-2">
         <RestaurantFields r={r} cuisines={all} chosen={new Set(mine.map((m) => m.cuisineId))} />
         <button className="btn btn-brand">Save changes</button>
       </ActionForm>

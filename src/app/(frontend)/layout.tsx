@@ -35,10 +35,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" data-scroll-behavior="smooth">
       <body className="site">
         {/* A floating pill that stays with the visitor while the page scrolls under it. */}
-        <header className="pointer-events-none sticky top-0 z-30 flex h-[5.25rem] items-center justify-center px-3 sm:px-6">
-          <div className="pointer-events-auto flex w-full items-center gap-2 rounded-full border border-white/12 bg-card/95 p-2 shadow-xl shadow-black/40 backdrop-blur md:w-auto">
+        <header className="pointer-events-none sticky top-0 z-30 flex h-16 items-center justify-center px-3 sm:px-6">
+          <div className="pointer-events-auto flex w-full items-center gap-2 rounded-full border border-white/12 bg-card/95 p-1 shadow-xl shadow-black/40 backdrop-blur md:w-auto">
             <Link href="/" className="flex items-center gap-2.5 pr-2 font-extrabold tracking-tight">
-              <span className="grid size-11 place-items-center rounded-full bg-red text-white"><ForkKnife size={22} weight="fill" aria-hidden /></span>
+              <span className="grid size-9 place-items-center rounded-full bg-red text-white"><ForkKnife size={18} weight="fill" aria-hidden /></span>
               {home.brandName}
             </Link>
             <nav aria-label="Main" className="hidden items-center md:flex lg:mx-6">
@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
             <div className="ml-auto flex items-center gap-2 md:ml-0">
               {home.orderPhone ? (
-                <a href={`tel:${home.orderPhone}`} aria-label={`Call ${home.orderPhone}`} title={home.orderPhone} className="grid size-11 place-items-center rounded-full border border-white/20 hover:border-white">
+                <a href={`tel:${home.orderPhone}`} aria-label={`Call ${home.orderPhone}`} title={home.orderPhone} className="grid size-9 place-items-center rounded-full border border-white/20 hover:border-white">
                   <Phone size={20} weight="fill" aria-hidden />
                 </a>
               ) : null}
@@ -56,29 +56,29 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main>{children}</main>
         <footer className="border-t border-white/10 bg-[#0d0d10] text-snow">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 text-sm sm:px-6 lg:grid-cols-4">
             <div>
               <Logo name={home.brandName} />
-              <p className="mt-4 max-w-xs text-white/70">Restaurants cook and deliver your order. You pay cash when it arrives.</p>
+              <p className="mt-2 max-w-xs text-white/70">Order for delivery or collection and pay in cash.</p>
             </div>
             <div>
               <h3 className="font-bold">Explore</h3>
-              <ul className="mt-3 space-y-2 text-white/70">
+              <ul className="mt-1.5 space-y-0.5 text-white/70">
                 {nav.map(([label, href]) => <li key={href}><Link href={href} className="hover:text-flame">{label}</Link></li>)}
               </ul>
             </div>
             <div>
               <h3 className="font-bold">Cuisines</h3>
-              <ul className="mt-3 space-y-2 text-white/70">
+              <ul className="mt-1.5 space-y-0.5 text-white/70">
                 {cuisines.slice(0, 6).map((c) => <li key={c.id}><Link href={`/?cuisine=${c.slug}#restaurants`} className="hover:text-flame">{c.name}</Link></li>)}
               </ul>
             </div>
             <div>
               <h3 className="font-bold">Order by phone</h3>
-              <p className="mt-3 text-white/70">{home.orderPhone || 'Order online any time the restaurant is open.'}</p>
+              <p className="mt-1.5 text-white/70">{home.orderPhone || 'Order online any time the restaurant is open.'}</p>
             </div>
           </div>
-          <p className="border-t border-white/15 py-5 text-center text-sm text-white/60">© {new Date().getFullYear()} {home.brandName}</p>
+          <p className="border-t border-white/15 py-2.5 text-center text-sm text-white/60">© {new Date().getFullYear()} {home.brandName}</p>
         </footer>
       </body>
     </html>

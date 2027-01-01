@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { commissionFor, normalizePhone, normalizePostcode, priceOrder, readCustomer } from './order'
+import { commissionFor, normalizePhone, normalizePostcode, priceOrder, readCustomer, readFulfilment, rulesFor } from './order'
 
 const menu = [
   { id: 1, name: 'Karahi', price: 1850, available: true },
@@ -55,4 +55,16 @@ test('works out commission on the food total', () => {
   assert.equal(commissionFor('percent', 1250, 2000), 250)
   assert.equal(commissionFor('fixed', 100, 1990), 100)
   assert.equal(commissionFor('percent', 0, 1990), 0)
+})
+
+test('collection needs no address, delivery fee or minimum', () => {
+  const r = readCustomer({ name: 'Ali', phone: '07400123456', address: 'ignored street 12', postcode: 'M1 4BT' }, 'collection')
+  assert.ok('customer' in r)
+  assert.equal(r.customer.address, '')
+  assert.equal(r.customer.postcode, '')
+  assert.ok('error' in readCustomer({ name: 'Ali', phone: '1' }, 'collection'))
+  assert.deepEqual(rulesFor(rules, 'collection'), { deliveryFee: 0, minimumOrder: 0 })
+  assert.deepEqual(rulesFor(rules, 'delivery'), rules)
+  assert.equal(readFulfilment('collection'), 'collection')
+  assert.equal(readFulfilment('anything'), 'delivery')
 })

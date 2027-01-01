@@ -15,7 +15,7 @@ import { keepSignedIn, moveOrder } from '../actions'
 const tabs: { status: Status; label: string }[] = [
   { status: 'new', label: 'New' },
   { status: 'confirmed', label: 'Confirmed' },
-  { status: 'delivered', label: 'Delivered' },
+  { status: 'delivered', label: 'Completed' },
   { status: 'cancelled', label: 'Cancelled' },
 ]
 
@@ -61,7 +61,7 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
           {rows.map((o) => (
             <OrderRow key={o.id} order={o} desk>
               {canMove(o.status, 'confirmed') && <Move id={o.id} from={o.status} to="confirmed" label="Confirm" primary />}
-              {canMove(o.status, 'delivered') && <Move id={o.id} from={o.status} to="delivered" label="Delivered" primary />}
+              {canMove(o.status, 'delivered') && <Move id={o.id} from={o.status} to="delivered" label={o.fulfilment === 'collection' ? 'Collected' : 'Delivered'} primary />}
               {canMove(o.status, 'cancelled') && <Move id={o.id} from={o.status} to="cancelled" label="Cancel" ask={`Cancel order ${o.code}?`} />}
             </OrderRow>
           ))}

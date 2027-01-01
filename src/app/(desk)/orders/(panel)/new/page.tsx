@@ -1,5 +1,4 @@
 import { eq } from 'drizzle-orm'
-import Link from 'next/link'
 import { CallOrderForm } from '@/components/desk/CallOrderForm'
 import { PageHead } from '@/components/panel/Shell'
 import { categories, db, dishes, restaurants } from '@/db'
@@ -22,16 +21,13 @@ export default async function PhoneOrder({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHead title="Phone order" note="The order is confirmed as soon as you save it." />
-      <ul className="flex flex-wrap gap-2" aria-label="Restaurant">
-        {list.map((r) => (
-          <li key={r.id}>
-            <Link href={`/orders/new?restaurant=${r.id}`} aria-current={r.id === chosen || undefined} className={`btn ${r.id === chosen ? '!border-side !bg-side text-white' : ''}`}>
-              {r.name}
-              {isOpen(r) ? '' : ' (closed)'}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <form className="flex flex-wrap gap-2">
+        <select key={chosen} name="restaurant" defaultValue={chosen || ''} required aria-label="Restaurant" className="input !mt-0 sm:!w-80">
+          <option value="" disabled>Choose the restaurant the caller wants</option>
+          {list.map((r) => <option key={r.id} value={r.id}>{r.name}{isOpen(r) ? '' : ' (closed)'}</option>)}
+        </select>
+        <button className="btn">Show menu</button>
+      </form>
 
       {restaurant ? (
         <CallOrderForm
@@ -39,15 +35,14 @@ export default async function PhoneOrder({ searchParams }: { searchParams: Promi
           restaurantId={restaurant.id}
           deliveryFee={restaurant.deliveryFee}
           minimumOrder={restaurant.minimumOrder}
+          collection={restaurant.collection}
           sections={sections.map((c) => ({
             id: c.id,
             name: c.name,
             items: menu.filter((i) => i.categoryId === c.id && i.available).map((i) => ({ id: i.id, name: i.name, price: i.price })),
           }))}
         />
-      ) : (
-        <p className="card mt-4 text-center text-muted">Choose the restaurant the caller wants.</p>
-      )}
+      ) : null}
     </>
   )
 }

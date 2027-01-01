@@ -8,6 +8,13 @@ export type MenuLine = { id: number; name: string; price: number; available?: bo
 export type OrderLine = { itemId: number; name: string; price: number; quantity: number }
 export type Customer = { name: string; phone: string; address: string; postcode: string; note: string }
 
+export type Fulfilment = 'delivery' | 'collection'
+export const readFulfilment = (value: unknown): Fulfilment => (value === 'collection' ? 'collection' : 'delivery')
+
+// Someone picking up their own food pays no delivery fee and has no minimum.
+export const rulesFor = (restaurant: { deliveryFee: number; minimumOrder: number }, fulfilment: Fulfilment) =>
+  fulfilment === 'collection' ? { deliveryFee: 0, minimumOrder: 0 } : { deliveryFee: restaurant.deliveryFee, minimumOrder: restaurant.minimumOrder }
+
 export function priceOrder(
   menu: MenuLine[],
   requested: unknown,
@@ -43,7 +50,7 @@ export function normalizePostcode(value: string): string | null {
   return match ? `${match[1]} ${match[2]}` : null
 }
 
-export function readCustomer(input: unknown): { error: string; field: keyof Customer } | { customer: Customer } {
+export function readCustomer(input: unknown, fulfilment: Fulfilment = 'delivery'): { error: string; field: keyof Customer } | { customer: Customer } {
   const data = (input ?? {}) as Record<string, unknown>
   const text = (key: string, max: number) => (typeof data[key] === 'string' ? (data[key] as string).trim().slice(0, max) : '')
   const name = text('name', 80)
@@ -52,6 +59,8 @@ export function readCustomer(input: unknown): { error: string; field: keyof Cust
   const postcode = normalizePostcode(text('postcode', 12))
   if (name.length < 2) return { error: 'Enter your name.', field: 'name' }
   if (!phone) return { error: 'Enter a phone number we can call, for example 07400 123456.', field: 'phone' }
+  // A collection order needs no address.
+  if (fulfilment === 'collection') return { customer: { name, phone, address: '', postcode: '', note: text('note', 300) } }
   if (address.length < 8) return { error: 'Enter the full delivery address, with house number and street.', field: 'address' }
   if (!postcode) return { error: 'Enter a UK postcode, for example M1 4BT.', field: 'postcode' }
   return { customer: { name, phone, address, postcode, note: text('note', 300) } }

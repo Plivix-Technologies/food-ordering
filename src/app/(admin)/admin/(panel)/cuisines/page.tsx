@@ -12,13 +12,13 @@ export default async function Cuisines() {
   return (
     <div className="max-w-2xl">
       <PageHead title="Cuisines" note="The filters customers see above the restaurants." />
-      <ActionForm action={saveCuisine} reset className="card mb-4 flex flex-wrap items-end gap-3">
+      <ActionForm action={saveCuisine} reset className="card mb-2 flex flex-wrap items-end gap-2">
         <label className="field min-w-52 flex-1">New cuisine<input className="input" name="name" maxLength={40} required /></label>
         <button className="btn btn-brand h-11">Add</button>
       </ActionForm>
       <ul className="card divide-y divide-line p-0">
         {rows.map((c) => (
-          <li key={c.id} className="p-3">
+          <li key={c.id} className="px-3 py-1.5">
             <ActionForm action={saveCuisine} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={c.id} />
               <input className="input mt-0 min-w-40 flex-1" name="name" defaultValue={c.name} aria-label="Cuisine name" maxLength={40} required />

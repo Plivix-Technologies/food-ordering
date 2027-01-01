@@ -10,8 +10,8 @@ import { requirePartner } from '@/lib/partner'
 import { keepSignedIn } from '../../actions'
 
 const tabs: { status: Status; label: string }[] = [
-  { status: 'confirmed', label: 'To deliver' },
-  { status: 'delivered', label: 'Delivered' },
+  { status: 'confirmed', label: 'Active' },
+  { status: 'delivered', label: 'Completed' },
   { status: 'cancelled', label: 'Cancelled' },
 ]
 

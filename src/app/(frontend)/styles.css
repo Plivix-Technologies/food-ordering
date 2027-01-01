@@ -38,9 +38,9 @@ h1, h2 { font-family: var(--font-display); }
 .no-scrollbar { scrollbar-width: none; }
 
 body.site { background: var(--color-coal); color: var(--color-snow); color-scheme: dark; }
-html:has(body.site) { scroll-padding-top: 5.25rem; }
+html:has(body.site) { scroll-padding-top: 4rem; }
 /* The first dark band runs up behind the floating navigation */
-.site main > section.slate:first-child { margin-top: -5.25rem; padding-top: 5.25rem; }
+.site main > section.slate:first-child { margin-top: -4rem; padding-top: 4rem; }
 .site h1, .site h2 { font-family: var(--font-bold-head); font-weight: 800; letter-spacing: -0.015em; }
 .site :focus-visible { outline-color: var(--color-snow); }
 /* Fine stone grain for the dark bands */

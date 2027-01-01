@@ -16,7 +16,7 @@ export type Dish = {
   fallback: string
 }
 
-const PAGE = 8
+const PAGE = 10
 
 /* Adds to the same saved order the restaurant page uses. */
 function addToCart(dish: Dish, quantity: number) {
@@ -37,7 +37,7 @@ function Card({ dish }: { dish: Dish }) {
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const href = `/restaurant/${dish.restaurant.slug}`
-  const step = 'grid size-8 place-items-center rounded-full hover:bg-white/10'
+  const step = 'grid size-7 place-items-center rounded-full hover:bg-white/10'
 
   const add = () => {
     // Without storage the order cannot be kept here, so open the menu instead.
@@ -48,19 +48,18 @@ function Card({ dish }: { dish: Dish }) {
   }
 
   return (
-    <li className="flex flex-col rounded-2xl bg-card p-3 sm:p-5">
-      <p className="text-lg font-extrabold">{dish.price}</p>
-      <Picture image={dish.image} fallback={dish.fallback} className="my-3 h-28 w-full rounded-xl sm:h-40" />
-      <h3 className="font-bold leading-snug"><Link href={href} className="hover:text-flame">{dish.name}</Link></h3>
-      <p className="text-sm text-flame">{dish.restaurant.name}</p>
-      <p className="mt-1 line-clamp-2 text-sm text-fog">{dish.description}</p>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
+    <li className="flex flex-col rounded-2xl bg-card p-2.5">
+      <Picture image={dish.image} fallback={dish.fallback} className="mb-2 h-24 w-full rounded-xl sm:h-28" />
+      <h3 className="text-sm font-bold leading-snug"><Link href={href} className="hover:text-flame">{dish.name}</Link></h3>
+      <p className="truncate text-xs text-fog">{dish.restaurant.name}</p>
+      <p className="mt-1 font-extrabold">{dish.price}</p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-1.5">
         <span className="flex items-center rounded-full bg-card2">
           <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label={`One less ${dish.name}`} className={step}><Minus size={13} weight="bold" /></button>
           <span className="w-5 text-center text-sm font-bold">{quantity}</span>
           <button type="button" onClick={() => setQuantity((q) => Math.min(50, q + 1))} aria-label={`One more ${dish.name}`} className={step}><Plus size={13} weight="bold" /></button>
         </span>
-        <button type="button" onClick={add} aria-label={`Add ${dish.name} to your order`} className="grid h-9 w-12 place-items-center rounded-full bg-leaf text-white hover:brightness-110">
+        <button type="button" onClick={add} aria-label={`Add ${dish.name} to your order`} className="grid h-7 w-10 place-items-center rounded-full bg-leaf text-white hover:brightness-110">
           {added ? <Check size={18} weight="bold" /> : <ShoppingCart size={18} weight="bold" />}
         </button>
       </div>
@@ -74,26 +73,26 @@ export function DishBoard({ dishes }: { dishes: Dish[] }) {
   const [category, setCategory] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const matching = category ? dishes.filter((d) => d.category === category) : dishes
-  const tab = (on: boolean) => `h-11 shrink-0 rounded-full px-5 text-[15px] ${on ? 'bg-snow font-semibold text-coal' : 'font-medium text-snow/80 hover:bg-white/8 hover:text-snow'}`
+  const tab = (on: boolean) => `h-9 shrink-0 rounded-full px-3.5 text-sm ${on ? 'bg-snow font-semibold text-coal' : 'font-medium text-snow/80 hover:bg-white/8 hover:text-snow'}`
   const pick = (name: string) => {
     setCategory(name)
     setLimit(PAGE)
   }
 
   return (
-    <section id="menu" aria-labelledby="menu-title" className="scroll-mt-4 pt-14">
-      <h2 id="menu-title" className="text-4xl uppercase">Menu</h2>
-      <div className="no-scrollbar mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-2">
+    <section id="menu" aria-labelledby="menu-title" className="scroll-mt-4 pt-6">
+      <h2 id="menu-title" className="text-2xl uppercase">Menu</h2>
+      <div className="no-scrollbar mt-2 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-1">
         {['', ...categories].map((name) => (
           <button key={name} type="button" aria-pressed={category === name} onClick={() => pick(name)} className={tab(category === name)}>{name || 'All'}</button>
         ))}
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
         {matching.slice(0, limit).map((d) => <Card key={d.id} dish={d} />)}
       </ul>
       {matching.length > limit && (
-        <p className="mt-8 text-center">
-          <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="rounded-full border border-white/30 px-8 py-3 text-sm font-bold hover:border-white">Show more</button>
+        <p className="mt-3 text-center">
+          <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="rounded-full border border-white/30 px-6 py-2 text-sm font-bold hover:border-white">Show more</button>
         </p>
       )}
     </section>

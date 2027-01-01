@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { db, orders, type restaurants } from '../db'
-import { commissionFor, type Customer, type OrderLine } from './order'
+import { commissionFor, type Customer, type Fulfilment, type OrderLine } from './order'
 
 const code = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join('')
 
@@ -10,6 +10,7 @@ export async function saveOrder(order: {
   customer: Customer
   priced: { lines: OrderLine[]; subtotal: number; deliveryFee: number; total: number }
   source: 'web' | 'call'
+  fulfilment: Fulfilment
   requestId: string
 }) {
   const { restaurant, customer, priced, source } = order
@@ -20,6 +21,7 @@ export async function saveOrder(order: {
       status: source === 'call' ? 'confirmed' : 'new',
       confirmedAt: source === 'call' ? new Date() : null,
       source,
+      fulfilment: order.fulfilment,
       code: code(),
       token: randomUUID(),
       requestId: order.requestId,

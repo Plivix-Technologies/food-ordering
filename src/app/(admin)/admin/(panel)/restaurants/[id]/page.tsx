@@ -29,7 +29,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         <Link href="/admin/restaurants" className="btn">All restaurants</Link>
       </PageHead>
 
-      <ActionForm action={saveAgencySettings} className="card mb-4 grid gap-4 sm:grid-cols-2">
+      <ActionForm action={saveAgencySettings} className="card mb-2 grid gap-4 sm:grid-cols-2">
         {hidden}
         <h2 className="font-semibold sm:col-span-2">Agency settings</h2>
         <label className="field sm:col-span-2">Name<input className="input" name="name" defaultValue={r.name} maxLength={80} required /></label>
@@ -45,12 +45,12 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         <div className="sm:col-span-2"><button className="btn btn-brand">Save agency settings</button></div>
       </ActionForm>
 
-      <section className="card mb-4">
+      <section className="card mb-2">
         <h2 className="font-semibold">Restaurant logins</h2>
         <p className="mt-1 text-sm text-muted">They sign in at /partner to manage the menu and print orders.</p>
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-1 divide-y divide-line">
           {logins.map((u) => (
-            <li key={u.id} className="py-3">
+            <li key={u.id} className="py-1.5">
               <ActionForm action={manageLogin} reset className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="userId" value={u.id} />
                 <span className="min-w-48 flex-1"><span className="block text-sm font-medium">{u.name}</span><span className="block text-xs text-muted">{u.email}</span></span>
@@ -61,7 +61,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
             </li>
           ))}
         </ul>
-        <ActionForm action={addLogin} reset className="mt-3 grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
+        <ActionForm action={addLogin} reset className="mt-2 grid gap-2 border-t border-line pt-2 sm:grid-cols-3">
           {hidden}
           <label className="field">Name<input className="input" name="name" placeholder="Manager" /></label>
           <label className="field">Email<input className="input" name="email" type="email" autoComplete="off" required /></label>
@@ -70,13 +70,13 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         </ActionForm>
       </section>
 
-      <ActionForm action={saveRestaurantDetails} className="flex flex-col gap-4">
+      <ActionForm action={saveRestaurantDetails} className="flex flex-col gap-2">
         {hidden}
         <RestaurantFields r={r} cuisines={all} chosen={new Set(mine.map((m) => m.cuisineId))} />
         <button className="btn btn-brand">Save details</button>
       </ActionForm>
 
-      <ActionForm action={deleteRestaurant} confirm={`Delete ${r.name}, its menu and its logins? This cannot be undone.`} className="mt-6">
+      <ActionForm action={deleteRestaurant} confirm={`Delete ${r.name}, its menu and its logins? This cannot be undone.`} className="mt-3">
         {hidden}
         <button className="btn text-brand">Delete restaurant</button>
       </ActionForm>

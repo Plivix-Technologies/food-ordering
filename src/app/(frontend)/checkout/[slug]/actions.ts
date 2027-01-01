@@ -5,7 +5,7 @@ import { headers } from 'next/headers'
 import { db, dishes, orders, restaurants } from '@/db'
 import { isOpen } from '@/lib/hours'
 import { tooMany } from '@/lib/limit'
-import { priceOrder, readCustomer } from '@/lib/order'
+import { priceOrder, readCustomer, readFulfilment, rulesFor } from '@/lib/order'
 import { saveOrder } from '@/lib/save-order'
 
 export type PlaceOrderResult = { token: string } | { error: string; field?: string }
@@ -16,7 +16,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const requestId = typeof data.requestId === 'string' && /^[\w-]{16,64}$/.test(data.requestId) ? data.requestId : ''
   if (!slug || !requestId) return { error: 'Something went wrong. Reload the page and try again.' }
 
-  const read = readCustomer(data.customer)
+  const fulfilment = readFulfilment(data.fulfilment)
+  const read = readCustomer(data.customer, fulfilment)
   if ('error' in read) return read
   const { customer } = read
 
@@ -28,8 +29,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!restaurant) return { error: 'This restaurant is not taking orders.' }
   if (!isOpen(restaurant)) return { error: `${restaurant.name} is closed right now.` }
 
+  if (fulfilment === 'collection' && !restaurant.collection) return { error: `${restaurant.name} does not offer collection. Choose delivery.` }
+
   const menu = await db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id))
-  const priced = priceOrder(menu, data.lines, restaurant)
+  const priced = priceOrder(menu, data.lines, rulesFor(restaurant, fulfilment))
   if ('error' in priced) return priced
   if (priced.total !== data.expectedTotal) return { error: 'Prices changed while you were ordering. Check the new total and place the order again.', field: 'prices' }
 
@@ -38,6 +41,6 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { error: 'Too many orders in a short time. Wait a few minutes, or call us.' }
   }
 
-  const order = await saveOrder({ restaurant, customer, priced, source: 'web', requestId })
+  const order = await saveOrder({ restaurant, customer, priced, source: 'web', fulfilment, requestId })
   return { token: order.token }
 }

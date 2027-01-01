@@ -57,25 +57,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
     const s = new URLSearchParams(Object.entries({ q, cuisine, open, ...next }).filter(([, v]) => v) as [string, string][])
     return s.size ? `/?${s}#restaurants` : '/#restaurants'
   }
-  const chip = (on: boolean) => `flex h-11 items-center rounded-full px-5 text-[15px] ${on ? 'bg-snow font-semibold text-coal' : 'font-medium text-snow/80 hover:bg-white/8 hover:text-snow'}`
+  const chip = (on: boolean) => `flex h-9 items-center rounded-full px-3.5 text-sm ${on ? 'bg-snow font-semibold text-coal' : 'font-medium text-snow/80 hover:bg-white/8 hover:text-snow'}`
 
   return (
     <>
       {!filtering && <HeroSlider slides={slides} />}
 
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
         {!filtering && cards.length > 0 && <DishBoard dishes={cards} />}
 
-        <section id="restaurants" aria-labelledby="all-title" className="scroll-mt-4 pt-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="all-title" className="text-4xl uppercase">{filtering ? 'Results' : 'Restaurants'}</h2>
-            <form id="search" action="/#restaurants" role="search" className="flex w-full scroll-mt-24 items-center gap-2 rounded-full bg-card2 px-4 sm:w-80">
+        <section id="restaurants" aria-labelledby="all-title" className="scroll-mt-4 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="all-title" className="text-2xl uppercase">{filtering ? 'Results' : 'Restaurants'}</h2>
+            <form id="search" action="/#restaurants" role="search" className="flex w-full scroll-mt-24 items-center gap-2 rounded-full bg-card2 px-3 sm:w-72">
               <MagnifyingGlass size={20} aria-hidden />
-              <input name="q" defaultValue={q} aria-label="Search restaurants" placeholder="Search restaurants" className="w-full bg-transparent py-3 outline-none" />
+              <input name="q" defaultValue={q} aria-label="Search restaurants" placeholder="Search restaurants" className="w-full bg-transparent py-2 text-sm outline-none" />
               {cuisine ? <input type="hidden" name="cuisine" value={cuisine} /> : null}
             </form>
           </div>
-          <div className="no-scrollbar mt-5 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-2">
+          <div className="no-scrollbar mt-2 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-1">
             {cuisines.map((c) => (
               <Link key={c.id} href={link({ cuisine: cuisine === c.slug ? '' : c.slug || '' })} aria-current={cuisine === c.slug || undefined} className={`shrink-0 ${chip(cuisine === c.slug)}`}>{c.name}</Link>
             ))}
@@ -83,9 +83,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             {filtering && <Link href="/#restaurants" className={`shrink-0 ${chip(false)}`}>Clear filters</Link>}
           </div>
           {shown.length === 0 ? (
-            <p className="mt-6 text-fog">No restaurant matches this. Clear the filters to see all of them.</p>
+            <p className="mt-3 text-fog">No restaurant matches this. Clear the filters to see all of them.</p>
           ) : (
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
               {shown.map((r) => <RestaurantCard key={r.id} restaurant={r} />)}
             </div>
           )}
@@ -94,25 +94,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
 
       {home.promoTitle && (
         <section id="how" aria-labelledby="promo-title" className="slate scroll-mt-4">
-          <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr]">
+          <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 py-6 sm:px-6 md:grid-cols-[1.4fr_1fr]">
             <div>
-              <h2 id="promo-title" className="max-w-lg text-4xl sm:text-5xl">{home.promoTitle}</h2>
-              <p className="mt-4 max-w-md text-lg text-fog">{home.promoText}</p>
-              <ul className="mt-8 grid gap-5 sm:grid-cols-3">
+              <h2 id="promo-title" className="max-w-lg text-2xl sm:text-3xl">{home.promoTitle}</h2>
+              <p className="mt-1 max-w-md text-fog">{home.promoText}</p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
                 {([
-                  [Moped, 'Restaurant delivery', 'Your food comes straight from the kitchen.'],
-                  [HandCoins, 'Cash on delivery', 'Pay when it arrives at your door.'],
-                  [UserCircle, 'No account', 'Just your name, phone and address.'],
+                  [Moped, 'Delivery or collection', 'Delivered by the restaurant, or pick it up.'],
+                  [HandCoins, 'Pay in cash', 'When it arrives, or when you collect.'],
+                  [UserCircle, 'No account', 'Just your name and phone number.'],
                 ] as const).map(([Icon, title, text]) => (
-                  <li key={title}>
-                    <span className="grid size-14 place-items-center rounded-full bg-red text-white"><Icon size={28} weight="fill" aria-hidden /></span>
-                    <span className="mt-3 block font-bold">{title}</span>
-                    <span className="text-sm text-fog">{text}</span>
+                  <li key={title} className="flex items-start gap-2 sm:block">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-red text-white"><Icon size={18} weight="fill" aria-hidden /></span>
+                    <span><span className="block font-bold sm:mt-2">{title}</span><span className="text-sm text-fog">{text}</span></span>
                   </li>
                 ))}
               </ul>
             </div>
-            <Picture image={promo} fallback="/cut/karahi.webp" className="h-64 w-full rounded-3xl sm:h-96" />
+            <Picture image={promo} fallback="/cut/karahi.webp" className="hidden h-56 w-full rounded-2xl md:block" />
           </div>
         </section>
       )}

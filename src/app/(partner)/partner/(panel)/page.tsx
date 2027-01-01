@@ -18,8 +18,8 @@ export default async function Home() {
   const stat = (label: string, value: string | number, note: string, href: string) => (
     <Link href={href} className="card hover:border-brand">
       <span className="block text-sm text-muted">{label}</span>
-      <span className="mt-3 block text-2xl font-semibold">{value}</span>
-      <span className="mt-1 block text-xs text-muted">{note}</span>
+      <span className="block text-xl font-semibold">{value}</span>
+      <span className="block text-xs text-muted">{note}</span>
     </Link>
   )
 
@@ -28,11 +28,11 @@ export default async function Home() {
       <PageHead title="Home" note={restaurant.published ? 'Your restaurant is on the website.' : 'Your restaurant is hidden from the website. Ask the agency to show it.'}>
         <Link href="/partner/menu/dish/new" className="btn btn-brand">New dish</Link>
       </PageHead>
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div className="rounded-2xl bg-side p-6 text-white">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="col-span-2 rounded-xl bg-side p-4 text-white lg:col-span-1">
           <p className="text-sm text-white/70">Delivered in the last 24 hours</p>
-          <p className="mt-3 text-4xl font-semibold">{gbp(delivered.reduce((sum, o) => sum + o.total, 0))}</p>
-          <p className="mt-2 text-sm text-white/70">{delivered.length} {delivered.length === 1 ? 'order' : 'orders'}</p>
+          <p className="mt-1 text-2xl font-semibold">{gbp(delivered.reduce((sum, o) => sum + o.total, 0))}</p>
+          <p className="text-xs text-white/70">{delivered.length} {delivered.length === 1 ? 'order' : 'orders'}</p>
         </div>
         {stat('To prepare', active.length, 'Confirmed orders', '/partner/orders')}
         {stat('Dishes', total.n, `${soldOut.n} sold out`, '/partner/menu')}

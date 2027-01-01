@@ -15,18 +15,19 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
   const { restaurant: r, sections } = menu
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <Link href={`/restaurant/${slug}`} className="inline-flex items-center gap-2 font-bold hover:text-flame">
+    <div className="mx-auto max-w-5xl px-4 pb-6 pt-1 sm:px-6">
+      <Link href={`/restaurant/${slug}`} className="inline-flex items-center gap-2 text-sm font-bold hover:text-flame">
         <ArrowLeft size={18} weight="bold" aria-hidden />Back to the menu
       </Link>
-      <h1 className="mt-3 text-4xl sm:text-5xl">Checkout</h1>
-      <p className="mt-1 text-fog">{r.name}</p>
+      <h1 className="mt-1 text-2xl">Checkout <span className="text-base font-medium text-fog">{r.name}</span></h1>
       <CheckoutForm
         slug={slug}
         restaurantId={r.id}
         deliveryFee={r.deliveryFee}
         minimumOrder={r.minimumOrder}
         open={isOpen(r)}
+        collection={r.collection}
+        address={r.address}
         items={sections.flatMap((s) => s.items.filter((i) => i.available).map((i) => ({ id: i.id, name: i.name, price: i.price, section: s.name, image: i.image })))}
       />
     </div>

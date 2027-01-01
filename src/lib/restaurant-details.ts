@@ -32,6 +32,7 @@ export async function saveDetails(restaurantId: number, form: FormData): Promise
     deliveryArea: text('deliveryArea', 120),
     deliveryFee,
     minimumOrder,
+    collection: form.get('collection') === 'on',
     deliveryMinutes: minutes ? Number(minutes) : null,
     opensAt,
     closesAt,

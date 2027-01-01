@@ -18,23 +18,23 @@ export default async function Restaurants() {
   return (
     <>
       <PageHead title="Restaurants" note={`${rows.length} records`} />
-      <ActionForm action={addRestaurant} className="card mb-4 flex flex-wrap items-end gap-3">
+      <ActionForm action={addRestaurant} className="card mb-2 flex flex-wrap items-end gap-2">
         <label className="field min-w-60 flex-1">New restaurant<input className="input" name="name" maxLength={80} placeholder="Restaurant name" required /></label>
         <button className="btn btn-brand h-11">Add restaurant</button>
       </ActionForm>
       <div className="card overflow-x-auto p-0">
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead className="border-b border-line text-muted">
-            <tr>{['Name', 'Website', 'Dishes', 'Commission', ''].map((h) => <th key={h} className="p-3 font-medium">{h}</th>)}</tr>
+            <tr>{['Name', 'Website', 'Dishes', 'Commission', ''].map((h) => <th key={h} className="px-3 py-1.5 font-medium">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="p-3 font-medium">{r.name}</td>
-                <td className="p-3"><span className={`chip ${r.published ? 'bg-ok/10 text-ok' : 'bg-page text-muted'}`}>{r.published ? 'Shown' : 'Hidden'}</span></td>
-                <td className="p-3">{dishCount.get(r.id) ?? 0}</td>
-                <td className="p-3">{r.commissionType === 'fixed' ? `${gbp(r.commissionValue)} per order` : `${r.commissionValue / 100}%`}</td>
-                <td className="p-3 text-right"><Link href={`/admin/restaurants/${r.id}`} className="btn" aria-label={`Open ${r.name}`}>Open</Link></td>
+                <td className="px-3 py-1.5 font-medium">{r.name}</td>
+                <td className="px-3 py-1.5"><span className={`chip ${r.published ? 'bg-ok/10 text-ok' : 'bg-page text-muted'}`}>{r.published ? 'Shown' : 'Hidden'}</span></td>
+                <td className="px-3 py-1.5">{dishCount.get(r.id) ?? 0}</td>
+                <td className="px-3 py-1.5">{r.commissionType === 'fixed' ? `${gbp(r.commissionValue)} per order` : `${r.commissionValue / 100}%`}</td>
+                <td className="px-3 py-1 text-right"><Link href={`/admin/restaurants/${r.id}`} className="btn" aria-label={`Open ${r.name}`}>Open</Link></td>
               </tr>
             ))}
           </tbody>
