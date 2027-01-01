@@ -14,6 +14,8 @@ export const restaurants = pgTable('restaurants', {
   address: text('address').notNull().default(''),
   phone: text('phone').notNull().default(''),
   deliveryArea: text('delivery_area').notNull().default(''),
+  // Postcode districts it delivers to, as typed: 'BB5, BB1'. Empty means not set.
+  postcodes: text('postcodes').notNull().default(''),
   // All money is whole pence.
   deliveryFee: integer('delivery_fee').notNull().default(0),
   minimumOrder: integer('minimum_order').notNull().default(0),

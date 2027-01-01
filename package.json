@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "migrate": "tsx scripts/migrate.ts",
-    "seed": "tsx scripts/seed.ts",
+    "demo": "tsx scripts/demo.ts",
     "first-admin": "tsx scripts/first-admin.ts",
     "create-user": "tsx scripts/create-user.ts"
   },

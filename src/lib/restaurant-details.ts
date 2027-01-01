@@ -1,5 +1,6 @@
 import { eq, inArray } from 'drizzle-orm'
 import { cuisines, db, restaurantCuisines, restaurants } from '../db'
+import { parseDistricts } from './browse'
 import { formId, formText } from './forms'
 import { parsePounds } from './money'
 import { saveImage } from './upload'
@@ -33,6 +34,7 @@ export async function saveDetails(restaurantId: number, form: FormData): Promise
     address: text('address', 200),
     phone: text('phone', 30),
     deliveryArea: text('deliveryArea', 120),
+    postcodes: parseDistricts(text('postcodes', 300)).join(', '),
     deliveryFee,
     minimumOrder,
     collection: form.get('collection') === 'on',

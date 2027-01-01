@@ -2,6 +2,7 @@
 
 import { and, eq } from 'drizzle-orm'
 import { headers } from 'next/headers'
+import { delivers, readDistrict } from '@/lib/browse'
 import { db, dishes, orders, restaurants } from '@/db'
 import { isOpen, timeSlots } from '@/lib/hours'
 import { tooMany } from '@/lib/limit'
@@ -36,6 +37,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (wantedAt && !timeSlots(restaurant, new Date(Date.now() - 10 * 60_000)).includes(wantedAt)) return { error: 'That time is no longer available. Choose another.', field: 'wantedAt' }
 
   const menu = await db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id))
+  if (fulfilment === 'delivery' && delivers(restaurant.postcodes, readDistrict(customer.postcode)) === false) {
+    return { error: `${restaurant.name} does not deliver to ${customer.postcode}.`, field: 'postcode' }
+  }
+
   const priced = priceOrder(menu, data.lines, rulesFor(restaurant, fulfilment))
   if ('error' in priced) return priced
   if (priced.total !== data.expectedTotal) return { error: 'Prices changed while you were ordering. Check the new total and place the order again.', field: 'prices' }

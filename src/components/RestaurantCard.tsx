@@ -6,7 +6,7 @@ import { gbp } from '@/lib/money'
 import { isOpen } from '@/lib/hours'
 import { Picture } from './Picture'
 
-export function RestaurantCard({ restaurant: r }: { restaurant: PublicRestaurant }) {
+export function RestaurantCard({ restaurant: r, note = [] }: { restaurant: PublicRestaurant; note?: string[] }) {
   const open = isOpen(r)
   const cuisines = r.cuisines.map((c) => c.name)
   return (
@@ -26,6 +26,7 @@ export function RestaurantCard({ restaurant: r }: { restaurant: PublicRestaurant
           {r.minimumOrder ? <li className="flex items-center gap-1"><Receipt size={14} aria-hidden />{gbp(r.minimumOrder)} minimum</li> : null}
           {r.collection ? <li className="flex items-center gap-1"><ShoppingBag size={14} aria-hidden />Collection</li> : null}
         </ul>
+        {note.map((line) => <p key={line} className="mt-1 truncate text-xs font-semibold text-flame">{line}</p>)}
       </div>
     </Link>
   )

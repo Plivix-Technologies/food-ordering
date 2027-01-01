@@ -27,6 +27,7 @@ export function RestaurantFields({ r, cuisines, chosen }: { r: typeof restaurant
         <label className="field">Minimum order (£)<input className="input" name="minimumOrder" inputMode="decimal" defaultValue={poundsInput(r.minimumOrder)} required /></label>
         <label className="field">Usual delivery time (minutes)<input className="input" name="deliveryMinutes" inputMode="numeric" defaultValue={r.deliveryMinutes ?? ''} /></label>
         <label className="field">Delivery area<input className="input" name="deliveryArea" defaultValue={r.deliveryArea} /></label>
+        <label className="field sm:col-span-2">Postcode districts you deliver to<input className="input" name="postcodes" defaultValue={r.postcodes} placeholder="BB5, BB1, BB2" /></label>
         <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="collection" defaultChecked={r.collection} />Offer collection (customers pick up their own food)</label>
       </section>
       <section className="card grid gap-2 sm:grid-cols-2">

@@ -8,9 +8,9 @@ export APP_URL="${APP_URL:-https://food.plivix.tech}"
 
 pnpm migrate
 pnpm first-admin
-# Demo restaurants are added only once, so deleting them in the admin panel is permanent.
-if [ "$SEED_DEMO" = "true" ] && [ ! -f /app/media/.seeded ]; then
-  pnpm seed
-  touch /app/media/.seeded
+# Dummy data is added only once, so deleting it is permanent. Remove it all with: pnpm demo --remove
+if [ "$SEED_DEMO" = "true" ] && [ ! -f /app/media/.demo-v2 ]; then
+  pnpm demo
+  touch /app/media/.demo-v2
 fi
 exec pnpm start

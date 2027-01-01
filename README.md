@@ -21,7 +21,7 @@ You need Node.js 22.23 or newer, pnpm and PostgreSQL.
 2. Copy `.env.example` to `.env` and fill it in.
 3. `pnpm install`
 4. `pnpm migrate` creates the tables.
-5. `pnpm seed` adds three demo restaurants (optional).
+5. `pnpm demo` adds dummy restaurants, menus and orders; `pnpm demo --remove` takes them away again.
 6. `ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=... pnpm first-admin` makes the first admin.
 7. `pnpm dev`, then open http://localhost:3000
 

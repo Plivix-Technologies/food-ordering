@@ -1,0 +1,1 @@
+ALTER TABLE "restaurants" ADD COLUMN "postcodes" text DEFAULT '' NOT NULL;
