@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 import { ForkKnife, Phone } from '@phosphor-icons/react/dist/ssr'
 import { CartButton } from '@/components/CartButton'
+import { SiteNav } from '@/components/SiteNav'
 import { Motion } from '@/components/Motion'
 import { getCuisines, getHome } from '@/lib/data'
 import './styles.css'
@@ -16,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const nav = [
   ['Home', '/'],
-  ['Menu', '/#menu'],
-  ['Restaurants', '/#restaurants'],
-  ['How it works', '/#how'],
+  ['Menu', '/menu'],
+  ['Restaurants', '/restaurants'],
+  ['How it works', '/how-it-works'],
 ]
 
 function Logo({ name }: { name: string }) {
@@ -36,15 +37,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" data-scroll-behavior="smooth">
       <body className="site">
         {/* A floating pill that stays with the visitor while the page scrolls under it. */}
-        <header className="pointer-events-none sticky top-0 z-30 flex h-16 items-center justify-center px-3 sm:px-6">
-          <div className="pointer-events-auto flex w-full items-center gap-2 rounded-full border border-white/12 bg-card/95 p-1 shadow-xl shadow-black/40 backdrop-blur md:w-auto">
+        <header className="pointer-events-none sticky top-0 z-30 flex items-center justify-center px-3 py-1.5 md:h-16 md:py-0 sm:px-6">
+          <div className="pointer-events-auto flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-3xl border border-white/12 bg-card/95 p-1 shadow-xl shadow-black/40 backdrop-blur md:w-auto md:flex-nowrap md:rounded-full">
             <Link href="/" className="flex items-center gap-2.5 pr-2 font-extrabold tracking-tight">
               <span className="grid size-9 place-items-center rounded-full bg-red text-white"><ForkKnife size={18} weight="fill" aria-hidden /></span>
               {home.brandName}
             </Link>
-            <nav aria-label="Main" className="hidden items-center md:flex lg:mx-6">
-              {nav.map(([label, href]) => <Link key={href} href={href} className="rounded-full px-3 py-2 text-[15px] font-medium text-snow/80 hover:bg-white/8 hover:text-snow lg:px-4">{label}</Link>)}
-            </nav>
+            <SiteNav links={nav} />
             <div className="ml-auto flex items-center gap-2 md:ml-0">
               {home.orderPhone ? (
                 <a href={`tel:${home.orderPhone}`} aria-label={`Call ${home.orderPhone}`} title={home.orderPhone} className="grid size-9 place-items-center rounded-full border border-white/20 hover:border-white">
@@ -72,7 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div>
               <h3 className="font-bold">Cuisines</h3>
               <ul className="mt-1.5 space-y-0.5 text-white/70">
-                {cuisines.slice(0, 6).map((c) => <li key={c.id}><Link href={`/?cuisine=${c.slug}#restaurants`} className="hover:text-flame">{c.name}</Link></li>)}
+                {cuisines.slice(0, 6).map((c) => <li key={c.id}><Link href={`/restaurants?cuisine=${c.slug}`} className="hover:text-flame">{c.name}</Link></li>)}
               </ul>
             </div>
             <div>

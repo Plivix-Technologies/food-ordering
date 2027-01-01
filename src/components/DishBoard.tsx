@@ -87,8 +87,8 @@ export function DishBoard({ dishes }: { dishes: Dish[] }) {
   }
 
   return (
-    <section id="menu" aria-labelledby="menu-title" className="scroll-mt-4 pt-6">
-      <h2 id="menu-title" className="text-2xl uppercase">Menu</h2>
+    <section aria-labelledby="menu-title" className="pt-6">
+      <h1 id="menu-title" className="text-2xl uppercase">Menu</h1>
       <div className="no-scrollbar mt-2 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-white/12 bg-card p-1">
         {['', ...categories].map((name) => (
           <button key={name} type="button" aria-pressed={category === name} onClick={() => pick(name)} className={tab(category === name)}>{name || 'All'}</button>

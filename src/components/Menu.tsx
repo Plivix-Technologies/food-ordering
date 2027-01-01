@@ -99,7 +99,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
 
   return (
     <>
-      <nav aria-label="Menu categories" className="under-header pointer-events-none sticky top-16 z-10 mx-auto max-w-7xl px-4 pt-1 sm:px-6">
+      <nav aria-label="Menu categories" className="under-header pointer-events-none sticky top-[var(--header)] z-10 mx-auto max-w-7xl px-4 pt-1 sm:px-6">
         <div className="no-scrollbar pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/12 bg-card/95 p-1 shadow-xl shadow-black/40 backdrop-blur">
           <label className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-card2 px-3">
             <MagnifyingGlass size={17} aria-hidden />
