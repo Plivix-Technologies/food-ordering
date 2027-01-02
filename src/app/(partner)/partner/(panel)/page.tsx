@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { PageHead } from '@/components/panel/Shell'
+import { agreementFor } from '@/lib/agreement-data'
 import { gbp } from '@/lib/money'
 import { isOpen } from '@/lib/hours'
 import { requirePartner } from '@/lib/partner'
@@ -15,6 +16,7 @@ export default async function Home() {
     db.select({ n: count() }).from(dishes).where(eq(dishes.restaurantId, restaurant.id)),
   ])
   const open = isOpen(restaurant)
+  const { state } = await agreementFor(restaurant)
   const stat = (label: string, value: string | number, note: string, href: string) => (
     <Link href={href} className="card hover:border-brand">
       <span className="block text-sm text-muted">{label}</span>
@@ -28,6 +30,9 @@ export default async function Home() {
       <PageHead title="Home" note={restaurant.published ? 'Your restaurant is on the website.' : 'Your restaurant is hidden from the website. Ask the agency to show it.'}>
         <Link href="/partner/menu/dish/new" className="btn btn-brand">New dish</Link>
       </PageHead>
+      {state !== 'signed' ? (
+        <Link href="/partner/agreement" className="card mb-2 block border-brand text-sm font-medium text-brand">{state === 'changed' ? 'Your agreement terms changed. Read and sign again.' : 'Your agreement is not signed yet. Read and sign it.'}</Link>
+      ) : null}
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="col-span-2 rounded-xl bg-side p-4 text-white lg:col-span-1">
           <p className="text-sm text-white/70">Delivered in the last 24 hours</p>

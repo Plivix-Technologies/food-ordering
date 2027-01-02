@@ -1,11 +1,15 @@
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, count, eq } from 'drizzle-orm'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ActionForm } from '@/components/panel/ActionForm'
 import { ConfirmButton } from '@/components/panel/ConfirmButton'
 import { RestaurantFields } from '@/components/panel/RestaurantFields'
 import { PageHead } from '@/components/panel/Shell'
-import { cuisines, db, restaurantCuisines, restaurants, user } from '@/db'
+import { signedOn } from '@/components/panel/SignedCopy'
+import { cuisines, db, dishes, restaurantCuisines, restaurants, user } from '@/db'
+import { describeCommission } from '@/lib/agreement'
+import { agreementFor } from '@/lib/agreement-data'
+import { onboardingGaps } from '@/lib/onboarding'
 import { poundsInput } from '@/lib/money'
 import { requireAdmin } from '@/lib/staff'
 import { addLogin, deleteRestaurant, manageLogin, saveAgencySettings, saveRestaurantDetails } from '../actions'
@@ -16,11 +20,14 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
   if (!/^\d{1,9}$/.test(id)) notFound()
   const [r] = await db.select().from(restaurants).where(eq(restaurants.id, Number(id)))
   if (!r) notFound()
-  const [all, mine, logins] = await Promise.all([
+  const [all, mine, logins, [menu], signing] = await Promise.all([
     db.select().from(cuisines).orderBy(asc(cuisines.sort), asc(cuisines.name)),
     db.select().from(restaurantCuisines).where(eq(restaurantCuisines.restaurantId, r.id)),
     db.select().from(user).where(and(eq(user.restaurantId, r.id), eq(user.role, 'restaurant'))).orderBy(asc(user.email)),
+    db.select({ n: count() }).from(dishes).where(eq(dishes.restaurantId, r.id)),
+    agreementFor(r),
   ])
+  const gaps = onboardingGaps(r, { dishes: menu.n, logins: logins.length, agreement: signing.state })
   const hidden = <input type="hidden" name="id" value={r.id} />
 
   return (
@@ -29,21 +36,41 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
         <Link href="/admin/restaurants" className="btn">All restaurants</Link>
       </PageHead>
 
+      {gaps.length ? (
+        <section className="card mb-2 border-brand">
+          <h2 className="font-semibold">Still to do</h2>
+          <ul className="mt-1 list-disc pl-5 text-sm">{gaps.map((g) => <li key={g}>{g}</li>)}</ul>
+          <p className="mt-1 text-xs text-muted">These are warnings only. You can still show the restaurant on the website.</p>
+        </section>
+      ) : null}
+
       <ActionForm action={saveAgencySettings} className="card mb-2 grid gap-4 sm:grid-cols-2">
         {hidden}
         <h2 className="font-semibold sm:col-span-2">Agency settings</h2>
         <label className="field sm:col-span-2">Name<input className="input" name="name" defaultValue={r.name} maxLength={80} required /></label>
         <label className="field">Commission type
-          <select className="input" name="commissionType" defaultValue={r.commissionType}>
+          <select className="input" name="commissionType" defaultValue={signing.offered.commissionType}>
             <option value="percent">Percent of food total</option>
             <option value="fixed">Fixed amount per order (£)</option>
           </select>
         </label>
-        <label className="field">Commission<input className="input" name="commissionValue" inputMode="decimal" defaultValue={r.commissionType === 'fixed' ? poundsInput(r.commissionValue) : String(r.commissionValue / 100)} /></label>
+        <label className="field">Commission<input className="input" name="commissionValue" inputMode="decimal" defaultValue={signing.offered.commissionType === 'fixed' ? poundsInput(signing.offered.commissionValue) : String(signing.offered.commissionValue / 100)} /></label>
+        {r.pendingCommissionType ? <p className="text-sm text-brand sm:col-span-2">Waiting for a signature. Until then the restaurant stays on {describeCommission(r)}.</p> : null}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="published" defaultChecked={r.published} />Show on website</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={r.featured} />List first on the home page</label>
         <div className="sm:col-span-2"><button className="btn btn-brand">Save agency settings</button></div>
       </ActionForm>
+
+      <section className="card mb-2">
+        <h2 className="font-semibold">Agreement</h2>
+        {signing.history.length ? (
+          <ul className="mt-1 divide-y divide-line text-sm">
+            {signing.history.map((s) => (
+              <li key={s.id} className="py-1.5"><Link href={`/admin/agreement/${s.id}`} className="underline">Version {s.version}, signed by {s.signerName} ({s.signerRole}) on {signedOn(s.signedAt)}</Link></li>
+            ))}
+          </ul>
+        ) : <p className="mt-1 text-sm text-muted">Not signed yet. The restaurant signs it in its panel.</p>}
+      </section>
 
       <section className="card mb-2">
         <h2 className="font-semibold">Restaurant logins</h2>

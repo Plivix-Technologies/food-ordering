@@ -37,6 +37,9 @@ export const restaurants = pgTable('restaurants', {
   // Percent: basis points (1250 = 12.5%). Fixed: pence.
   commissionType: text('commission_type', { enum: ['percent', 'fixed'] }).notNull().default('percent'),
   commissionValue: integer('commission_value').notNull().default(1000),
+  // A new commission that starts only when the restaurant signs for it.
+  pendingCommissionType: text('pending_commission_type', { enum: ['percent', 'fixed'] }),
+  pendingCommissionValue: integer('pending_commission_value'),
   createdAt: created(),
   updatedAt: updated(),
 })
@@ -95,6 +98,39 @@ export const settings = pgTable('settings', {
   promoImage: text('promo_image'),
   orderPhone: text('order_phone').notNull().default(''),
 })
+
+// The agency's agreement template. One row.
+export const agreement = pgTable('agreement', {
+  id: integer('id').primaryKey().default(1),
+  agencyName: text('agency_name').notNull().default(''),
+  // Empty means the built-in starting text.
+  template: text('template').notNull().default(''),
+  payoutTerms: text('payout_terms').notNull().default(''),
+  // Percent of the card processing fee that the restaurant pays.
+  cardFeeShare: integer('card_fee_share').notNull().default(50),
+  version: integer('version').notNull().default(1),
+  updatedAt: updated(),
+})
+
+// Each signature keeps the full text that was signed: it is both sides' copy.
+export const signatures = pgTable(
+  'signatures',
+  {
+    id: serial('id').primaryKey(),
+    restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    commissionType: text('commission_type', { enum: ['percent', 'fixed'] }).notNull(),
+    commissionValue: integer('commission_value').notNull(),
+    cardFeeShare: integer('card_fee_share').notNull(),
+    body: text('body').notNull(),
+    signerName: text('signer_name').notNull(),
+    signerRole: text('signer_role').notNull(),
+    signerEmail: text('signer_email').notNull(),
+    ip: text('ip').notNull().default(''),
+    signedAt: at('signed_at').notNull().defaultNow(),
+  },
+  (t) => [index().on(t.restaurantId)],
+)
 
 export type OrderItem = { itemId: number; name: string; price: number; quantity: number; size?: string; extras?: string[]; options?: string }
 

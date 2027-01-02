@@ -4,7 +4,7 @@ import { and, count, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { FormState } from '@/components/panel/ActionForm'
-import { db, orders, restaurants, user } from '@/db'
+import { db, orders, restaurants, signatures, user } from '@/db'
 import { formId, formText } from '@/lib/forms'
 import { parsePounds } from '@/lib/money'
 import { saveDetails } from '@/lib/restaurant-details'
@@ -34,9 +34,24 @@ export async function saveAgencySettings(form: FormData): Promise<FormState> {
   // 12.5 percent is stored as 1250; 1.50 pounds as 150 pence. Both read the same way.
   const value = parsePounds(raw)
   if (value === null || (type === 'percent' && value > 10_000)) return { error: type === 'percent' ? 'Commission is a percentage from 0 to 100.' : 'Enter the commission in pounds, for example 1.50.' }
-  await db.update(restaurants).set({ name, commissionType: type, commissionValue: value, published: form.get('published') === 'on', featured: form.get('featured') === 'on' }).where(eq(restaurants.id, id))
+  const waiting = await db.transaction(async (tx) => {
+    const [r] = await tx.select().from(restaurants).where(eq(restaurants.id, id)).for('update')
+    if (!r) return false
+    const [signed] = await tx.select({ id: signatures.id }).from(signatures).where(eq(signatures.restaurantId, id)).limit(1)
+    // After a signature, a new commission waits until the restaurant signs for it.
+    const wait = Boolean(signed) && (type !== r.commissionType || value !== r.commissionValue)
+    await tx.update(restaurants).set({
+      name,
+      published: form.get('published') === 'on',
+      featured: form.get('featured') === 'on',
+      ...(wait
+        ? { pendingCommissionType: type, pendingCommissionValue: value }
+        : { commissionType: type, commissionValue: value, pendingCommissionType: null, pendingCommissionValue: null }),
+    }).where(eq(restaurants.id, id))
+    return wait
+  })
   revalidatePath('/admin', 'layout')
-  return { ok: 'Saved.' }
+  return { ok: waiting ? 'Saved. The new commission starts when the restaurant signs for it.' : 'Saved.' }
 }
 
 export async function saveRestaurantDetails(form: FormData): Promise<FormState> {

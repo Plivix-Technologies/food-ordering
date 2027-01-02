@@ -50,6 +50,13 @@
       "when": 1798910203525,
       "tag": "0006_delivery_range",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798910447345,
+      "tag": "0007_agreement",
+      "breakpoints": true
     }
   ]
 }

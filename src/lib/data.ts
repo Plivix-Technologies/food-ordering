@@ -28,7 +28,7 @@ export const getRestaurants = cache(async () => {
     db.select({ restaurantId: reviews.restaurantId, average: avg(reviews.rating), count: count() }).from(reviews).where(eq(reviews.hidden, false)).groupBy(reviews.restaurantId),
   ])
   const rated = new Map(ratings.map((x) => [x.restaurantId, { average: Number(x.average).toFixed(1), count: x.count }]))
-  return rows.map(({ commissionType, commissionValue, phone, ...r }) => ({
+  return rows.map(({ commissionType, commissionValue, pendingCommissionType, pendingCommissionValue, phone, ...r }) => ({
     ...r,
     rating: rated.get(r.id) ?? null,
     cover: picture(r.cover, r.name),

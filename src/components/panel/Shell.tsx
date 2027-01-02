@@ -6,7 +6,7 @@ import { NavLinks, type NavItem } from './NavLinks'
 export function Shell({ title, subtitle, nav, who, signOut, children }: { title: string; subtitle: string; nav: NavItem[]; who: { name: string; email: string }; signOut: () => Promise<void>; children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex md:p-1.5">
-      <aside className="flex shrink-0 flex-col gap-2 p-2 text-white md:sticky md:top-1.5 md:h-[calc(100vh-0.75rem)] md:w-52">
+      <aside className="print:hidden flex shrink-0 flex-col gap-2 p-2 text-white md:sticky md:top-1.5 md:h-[calc(100vh-0.75rem)] md:w-52">
         <div className="flex items-center gap-3 px-2">
           <span className="grid size-8 place-items-center rounded-lg bg-brand font-bold">{title.slice(0, 1).toUpperCase()}</span>
           <span className="min-w-0"><span className="block truncate font-semibold">{title}</span><span className="block text-xs text-white/60">{subtitle}</span></span>
