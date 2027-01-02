@@ -2,14 +2,31 @@
 
 import { and, eq } from 'drizzle-orm'
 import { headers } from 'next/headers'
-import { delivers, readDistrict } from '@/lib/browse'
+import { reach, readDistrict } from '@/lib/browse'
 import { db, dishes, orders, restaurants } from '@/db'
 import { isOpen, timeSlots } from '@/lib/hours'
 import { tooMany } from '@/lib/limit'
-import { priceOrder, readCustomer, readFulfilment, rulesFor } from '@/lib/order'
+import { locate } from '@/lib/locate'
+import { normalizePostcode, priceOrder, readCustomer, readFulfilment, rulesFor } from '@/lib/order'
 import { saveOrder } from '@/lib/save-order'
 
 export type PlaceOrderResult = { token: string } | { error: string; field?: string }
+
+// What is wrong with delivering to this postcode, or '' when nothing is known against it.
+async function areaProblem(restaurant: typeof restaurants.$inferSelect, postcode: string) {
+  const place = await locate(postcode)
+  if (place === 'unknown') return 'We could not find that postcode. Check it and try again.'
+  // If the lookup is down the order is taken, and the restaurant can still reject it.
+  if (reach(restaurant, readDistrict(postcode), place) !== false) return ''
+  return `${restaurant.name} does not deliver to ${postcode.toUpperCase()}.${restaurant.collection ? ' You can choose collection above.' : ''}`
+}
+
+export async function checkArea(slug: unknown, postcode: unknown) {
+  const code = typeof postcode === 'string' ? normalizePostcode(postcode.slice(0, 12)) : null
+  if (typeof slug !== 'string' || !code) return ''
+  const [restaurant] = await db.select().from(restaurants).where(and(eq(restaurants.slug, slug), eq(restaurants.published, true)))
+  return restaurant ? areaProblem(restaurant, code) : ''
+}
 
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const data = (input ?? {}) as Record<string, unknown>
@@ -37,9 +54,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (wantedAt && !timeSlots(restaurant, new Date(Date.now() - 10 * 60_000)).includes(wantedAt)) return { error: 'That time is no longer available. Choose another.', field: 'wantedAt' }
 
   const menu = await db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id))
-  if (fulfilment === 'delivery' && delivers(restaurant.postcodes, readDistrict(customer.postcode)) === false) {
-    return { error: `${restaurant.name} does not deliver to ${customer.postcode}.`, field: 'postcode' }
-  }
+  const outside = fulfilment === 'delivery' ? await areaProblem(restaurant, customer.postcode) : ''
+  if (outside) return { error: outside, field: 'postcode' }
 
   const priced = priceOrder(menu, data.lines, rulesFor(restaurant, fulfilment))
   if ('error' in priced) return priced

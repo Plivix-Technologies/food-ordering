@@ -7,7 +7,7 @@ import { art } from '@/lib/art'
 import { replaceLine } from '@/lib/cart'
 import { flyToCart } from '@/lib/fly'
 import { gbp } from '@/lib/money'
-import { cartLines, type DishOptions, hasOptions } from '@/lib/order'
+import { cartLines, type DishOptions, hasOptions, MIN_ORDER } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
 import { FulfilmentToggle } from './FulfilmentToggle'
 import { OptionPicker, type Chosen, type Pickable } from './OptionPicker'
@@ -31,7 +31,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
   const [fulfilment, setFulfilment] = useFulfilment(restaurantId, collection)
   const pickUp = fulfilment === 'collection'
   const fee = pickUp ? 0 : deliveryFee
-  const minimum = pickUp ? 0 : minimumOrder
+  const minimum = pickUp ? MIN_ORDER : Math.max(minimumOrder, MIN_ORDER)
   const [query, setQuery] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
   const [loaded, setLoaded] = useState(false)

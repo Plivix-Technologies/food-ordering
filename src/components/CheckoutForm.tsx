@@ -4,18 +4,18 @@ import { HandCoins } from '@phosphor-icons/react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { placeOrder } from '@/app/(frontend)/checkout/[slug]/actions'
+import { checkArea, placeOrder } from '@/app/(frontend)/checkout/[slug]/actions'
 import { art } from '@/lib/art'
 import { emptyCarts } from '@/lib/cart'
 import { gbp } from '@/lib/money'
 import { delivers, readDistrict } from '@/lib/browse'
-import { cartLines, type Customer, type DishOptions, fieldProblem } from '@/lib/order'
+import { cartLines, type Customer, type DishOptions, fieldProblem, MIN_ORDER, normalizePostcode } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
 import { FulfilmentToggle } from './FulfilmentToggle'
 import { Picture } from './Picture'
 
 type Item = { id: number; name: string; price: number; section: string; image: { src: string; alt: string } | null; options: DishOptions }
-type Props = { name: string; postcodes: string; slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; phone: string; slots: string[] }
+type Props = { name: string; postcodes: string; ranged: boolean; slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; phone: string; slots: string[] }
 
 const stored = <T,>(key: string, empty: T): T => {
   try {
@@ -27,7 +27,7 @@ const stored = <T,>(key: string, empty: T): T => {
 // randomUUID needs HTTPS; getRandomValues also works on plain http during development.
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, phone: restaurantPhone, slots }: Props) {
+export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, phone: restaurantPhone, slots }: Props) {
   const [fulfilment, setFulfilment] = useFulfilment(restaurantId, collection)
   const pickUp = fulfilment === 'collection'
   const router = useRouter()
@@ -68,12 +68,13 @@ export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurant
     )
   }
 
-  const blocked = !open ? 'This restaurant is closed right now.' : !pickUp && subtotal < minimumOrder ? `Add ${gbp(minimumOrder - subtotal)} more to reach the minimum order.` : ''
+  const minimum = pickUp ? MIN_ORDER : Math.max(minimumOrder, MIN_ORDER)
+  const blocked = !open ? 'This restaurant is closed right now.' : subtotal < minimum ? `Add ${gbp(minimum - subtotal)} more to reach the minimum order.` : ''
 
   // What is wrong with one field, including an address the restaurant does not reach.
   const check = (field: string, value: string) => {
     const wrong = fieldProblem(field as keyof Customer, value)
-    if (wrong || field !== 'postcode' || delivers(postcodes, readDistrict(value)) !== false) return wrong
+    if (wrong || field !== 'postcode' || ranged || delivers(postcodes, readDistrict(value)) !== false) return wrong
     return `${restaurantName} does not deliver to ${readDistrict(value)}.${collection ? ' You can choose collection above.' : ''}`
   }
   const shownError = (field: string) => errors[field] || (problem?.field === field ? problem.error : '')
@@ -82,7 +83,11 @@ export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurant
     'aria-describedby': shownError(field) ? `${field}-error` : undefined,
     onBlur: (e: { target: { value: string } }) => {
       // Leaving an untouched field is not a mistake yet.
-      if (e.target.value.trim()) setErrors((all) => ({ ...all, [field]: check(field, e.target.value) }))
+      const value = e.target.value
+      if (!value.trim()) return
+      setErrors((all) => ({ ...all, [field]: check(field, value) }))
+      // A distance range can only be checked on the server.
+      if (field === 'postcode' && ranged && normalizePostcode(value)) void checkArea(slug, value).then((wrong) => wrong && setErrors((all) => ({ ...all, postcode: wrong })))
     },
   })
   const message = (field: string) => (shownError(field) ? <span id={`${field}-error`} role="alert" className="mt-1 block text-sm font-medium text-flame">{shownError(field)}</span> : null)

@@ -57,13 +57,14 @@ test('works out commission on the food total', () => {
   assert.equal(commissionFor('percent', 0, 1990), 0)
 })
 
-test('collection needs no address, delivery fee or minimum', () => {
+test('collection needs no address or delivery fee, and keeps the platform minimum', () => {
   const r = readCustomer({ name: 'Ali', phone: '07400123456', address: 'ignored street 12', postcode: 'M1 4BT' }, 'collection')
   assert.ok('customer' in r)
   assert.equal(r.customer.address, '')
   assert.equal(r.customer.postcode, '')
   assert.ok('error' in readCustomer({ name: 'Ali', phone: '1' }, 'collection'))
-  assert.deepEqual(rulesFor(rules, 'collection'), { deliveryFee: 0, minimumOrder: 0 })
+  assert.deepEqual(rulesFor({ deliveryFee: 150, minimumOrder: 2000 }, 'collection'), { deliveryFee: 0, minimumOrder: 1000 })
+  assert.equal(rulesFor({ deliveryFee: 150, minimumOrder: 0 }, 'delivery').minimumOrder, 1000)
   assert.deepEqual(rulesFor(rules, 'delivery'), rules)
   assert.equal(readFulfilment('collection'), 'collection')
   assert.equal(readFulfilment('anything'), 'delivery')

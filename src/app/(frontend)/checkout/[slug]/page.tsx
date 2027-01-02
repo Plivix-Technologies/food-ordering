@@ -24,6 +24,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
         slug={slug}
         name={r.name}
         postcodes={r.postcodes}
+        ranged={Boolean(r.rangeMiles)}
         restaurantId={r.id}
         deliveryFee={r.deliveryFee}
         minimumOrder={r.minimumOrder}

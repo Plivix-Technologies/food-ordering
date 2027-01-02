@@ -1,3 +1,4 @@
+import { milesBetween, type Point } from './area'
 import { isOpen, type Availability } from './hours'
 
 /* Which restaurants a visitor sees, and in what order. */
@@ -21,12 +22,19 @@ export function delivers(postcodes: string, district: string): boolean | null {
   return list.length ? list.includes(district) : null
 }
 
+export type Delivery = { postcodes: string; rangeMiles?: number | null; latitude?: number | null; longitude?: number | null }
+
+// A restaurant's own distance range decides when both ends are known; otherwise its listed districts.
+export function reach(r: Delivery, district: string, point?: Point | null): boolean | null {
+  if (r.rangeMiles && r.latitude != null && r.longitude != null && point) return milesBetween({ latitude: r.latitude, longitude: r.longitude }, point) <= r.rangeMiles
+  return delivers(r.postcodes, district)
+}
+
 export type Filters = { q?: string; cuisine?: string; open?: string; free?: string; top?: string; collect?: string; sort?: string; postcode?: string }
 
-type Listed = {
+type Listed = Delivery & {
   name: string
   featured: boolean
-  postcodes: string
   collection: boolean
   deliveryFee: number
   deliveryMinutes: number | null
@@ -48,15 +56,15 @@ const order: Record<string, (a: Listed, b: Listed) => number> = {
 }
 const areaRank = { delivers: 0, unknown: 1, collect: 2 }
 
-export function browse<T extends Listed>(restaurants: T[], filters: Filters): (T & { matched: string[]; area: Area })[] {
+export function browse<T extends Listed>(restaurants: T[], filters: Filters, point?: Point | null): (T & { matched: string[]; area: Area })[] {
   const term = (filters.q ?? '').trim().toLowerCase()
   const district = readDistrict(filters.postcode ?? '')
   return restaurants
     .flatMap((r) => {
       const named = r.name.toLowerCase().includes(term)
       const matched = term ? r.dishNames.filter((d) => d.toLowerCase().includes(term)) : []
-      const reach = district ? delivers(r.postcodes, district) : null
-      const area: Area = !district ? null : reach ? 'delivers' : reach === null ? 'unknown' : r.collection ? 'collect' : null
+      const can = district ? reach(r, district, point) : null
+      const area: Area = !district ? null : can ? 'delivers' : can === null ? 'unknown' : r.collection ? 'collect' : null
       const keep =
         (named || matched.length > 0) &&
         (!district || area !== null) &&

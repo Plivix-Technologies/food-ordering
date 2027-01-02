@@ -24,10 +24,12 @@ export function RestaurantFields({ r, cuisines, chosen }: { r: typeof restaurant
       <section className="card grid gap-2 sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">Delivery</h2>
         <label className="field">Delivery fee (£)<input className="input" name="deliveryFee" inputMode="decimal" defaultValue={poundsInput(r.deliveryFee)} required /></label>
-        <label className="field">Minimum order (£)<input className="input" name="minimumOrder" inputMode="decimal" defaultValue={poundsInput(r.minimumOrder)} required /></label>
+        <label className="field">Minimum order (£10 or more)<input className="input" name="minimumOrder" inputMode="decimal" defaultValue={poundsInput(r.minimumOrder)} required /></label>
         <label className="field">Usual delivery time (minutes)<input className="input" name="deliveryMinutes" inputMode="numeric" defaultValue={r.deliveryMinutes ?? ''} /></label>
         <label className="field">Delivery area<input className="input" name="deliveryArea" defaultValue={r.deliveryArea} /></label>
-        <label className="field sm:col-span-2">Postcode districts you deliver to<input className="input" name="postcodes" defaultValue={r.postcodes} placeholder="BB5, BB1, BB2" /></label>
+        <label className="field">Restaurant postcode<input className="input uppercase" name="postcode" defaultValue={r.postcode} placeholder="BB5 1AB" /></label>
+        <label className="field">How far you deliver (miles)<input className="input" name="rangeMiles" inputMode="decimal" defaultValue={r.rangeMiles ?? ''} placeholder="3" /></label>
+        <label className="field sm:col-span-2">Postcode districts (used only when no distance is set)<input className="input" name="postcodes" defaultValue={r.postcodes} placeholder="BB5, BB1, BB2" /></label>
         <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="collection" defaultChecked={r.collection} />Offer collection (customers pick up their own food)</label>
       </section>
       <section className="card grid gap-2 sm:grid-cols-3">

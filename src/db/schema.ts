@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, index } from 'drizzle-orm/pg-core'
+import { boolean, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, index, doublePrecision, real } from 'drizzle-orm/pg-core'
 
 const at = (name: string) => timestamp(name, { withTimezone: true })
 const created = () => at('created_at').notNull().defaultNow()
@@ -18,11 +18,16 @@ export const restaurants = pgTable('restaurants', {
   postcodes: text('postcodes').notNull().default(''),
   // All money is whole pence.
   deliveryFee: integer('delivery_fee').notNull().default(0),
-  minimumOrder: integer('minimum_order').notNull().default(0),
+  minimumOrder: integer('minimum_order').notNull().default(1000),
   deliveryMinutes: integer('delivery_minutes'),
   // Customers may order and pick up the food themselves.
   collection: boolean('collection').notNull().default(true),
   pausedUntil: at('paused_until'),
+  // The restaurant's own postcode and how far it delivers from it, in a straight line.
+  postcode: text('postcode').notNull().default(''),
+  latitude: doublePrecision('latitude'),
+  longitude: doublePrecision('longitude'),
+  rangeMiles: real('range_miles'),
   // Percent off the food once it reaches offerMinimum. 0 means no offer.
   offerPercent: integer('offer_percent').notNull().default(0),
   offerMinimum: integer('offer_minimum').notNull().default(0),

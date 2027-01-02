@@ -3,6 +3,8 @@ import { gbp, parsePounds } from './money'
 /* Order rules. Everything from the customer is treated as untrusted; prices come only from the menu. */
 
 export const MAX_QUANTITY = 50
+// No order below this, whether delivered or collected. A restaurant may ask for more.
+export const MIN_ORDER = 1000
 
 export type Choice = { name: string; price: number }
 export type DishOptions = { sizes: Choice[]; extras: Choice[] }
@@ -16,9 +18,11 @@ export type Rules = { deliveryFee: number; minimumOrder: number }
 export type Fulfilment = 'delivery' | 'collection'
 export const readFulfilment = (value: unknown): Fulfilment => (value === 'collection' ? 'collection' : 'delivery')
 
-// Someone picking up their own food pays no delivery fee and has no minimum.
+// Someone picking up their own food pays no delivery fee and only the platform minimum.
 export const rulesFor = (restaurant: Rules, fulfilment: Fulfilment): Rules =>
-  fulfilment === 'collection' ? { deliveryFee: 0, minimumOrder: 0 } : { deliveryFee: restaurant.deliveryFee, minimumOrder: restaurant.minimumOrder }
+  fulfilment === 'collection'
+    ? { deliveryFee: 0, minimumOrder: MIN_ORDER }
+    : { deliveryFee: restaurant.deliveryFee, minimumOrder: Math.max(restaurant.minimumOrder, MIN_ORDER) }
 
 // One dish with its size and extras. Extras are sorted, so the order they were ticked in does not matter.
 export const lineKey = (id: number, size = '', extras: string[] = []) => (size || extras.length ? JSON.stringify([id, size, [...extras].sort()]) : String(id))

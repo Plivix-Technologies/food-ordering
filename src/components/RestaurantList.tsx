@@ -4,6 +4,7 @@ import { RememberPostcode } from '@/components/RememberPostcode'
 import { RestaurantCard } from '@/components/RestaurantCard'
 import { art } from '@/lib/art'
 import { browse, readDistrict, type Filters } from '@/lib/browse'
+import { locate } from '@/lib/locate'
 import { getCuisines, getDishes, getRestaurants } from '@/lib/data'
 import { normalizePostcode } from '@/lib/order'
 
@@ -18,7 +19,8 @@ export async function RestaurantList({ heading: Heading = 'h2', ...filters }: Fi
   const [cuisines, restaurants, dishes] = await Promise.all([getCuisines(), getRestaurants(), getDishes()])
   // A repeated query parameter arrives as a list; only plain text is used.
   const active = Object.fromEntries(Object.entries(filters).filter(([, v]) => typeof v === 'string' && v)) as Filters
-  const shown = browse(restaurants.map((r) => ({ ...r, dishNames: dishes.filter((d) => d.restaurantId === r.id).map((d) => d.name) })), active)
+  const place = active.postcode ? await locate(active.postcode) : null
+  const shown = browse(restaurants.map((r) => ({ ...r, dishNames: dishes.filter((d) => d.restaurantId === r.id).map((d) => d.name) })), active, place === 'unknown' ? null : place)
   const filtering = Object.keys(active).length > 0
   const district = readDistrict(active.postcode ?? '')
   const link = (next: Filters) => {

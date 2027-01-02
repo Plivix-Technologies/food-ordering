@@ -53,13 +53,13 @@ const demo: Demo[] = [
   { name: 'Demo Dragon Wok', cuisines: ['Chinese'], fee: 250, min: 1200, mins: 50, postcodes: 'BB5, BB3, BB4', menu: {
     Noodles: [['Chicken chow mein', 850], ['Vegetable chow mein', 750]],
     Mains: [['Chilli chicken', 925, 'Medium hot'], ['Egg fried rice', 425], ['Sweet and sour chicken', 895]] } },
-  { name: 'Demo Tikka Express', cuisines: ['Grill', 'Indian'], fee: 150, min: 900, mins: 25, postcodes: 'BB5', menu: {
+  { name: 'Demo Tikka Express', cuisines: ['Grill', 'Indian'], fee: 150, min: 1000, mins: 25, postcodes: 'BB5', menu: {
     Grill: [['Chicken tikka wrap', 695], ['Mixed kebab box', 1195, 'Seekh, tikka and wings'], ['Chicken wings, 8', 595]],
     Sides: [['Masala fries', 375], ['Mango lassi', 295]] } },
   { name: 'Demo Curry Leaf', cuisines: ['Indian'], fee: 200, min: 1500, mins: 55, postcodes: 'BB1, BB6, BB7', menu: {
     Curries: [['Butter chicken', 995], ['Lamb korma', 1150], ['Daal tarka', 695]],
     'Rice and bread': [['Pilau rice', 350], ['Garlic naan', 225]] } },
-  { name: 'Demo Slice and Stack', cuisines: ['Burgers', 'Pizza'], fee: 0, min: 800, mins: 20, postcodes: 'BB2, BB3', menu: {
+  { name: 'Demo Slice and Stack', cuisines: ['Burgers', 'Pizza'], fee: 0, min: 1000, mins: 20, postcodes: 'BB2, BB3', menu: {
     Burgers: [['Classic beef burger', 695], ['Grilled chicken burger', 725]],
     Extras: [['Loaded fries', 495], ['Chocolate cake', 325], ['Milkshake', 350]] } },
 ]
