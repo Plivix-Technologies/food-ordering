@@ -24,7 +24,7 @@ export async function orderList({ status, restaurantId, q, page, kitchen }: { st
   const rows = await db
     .select({
       id: orders.id, code: orders.code, status: orders.status, source: orders.source, fulfilment: orders.fulfilment, items: orders.items, note: orders.note, wantedAt: orders.wantedAt,
-      customerName: orders.customerName, phone: orders.phone, address: orders.address, postcode: orders.postcode, total: orders.total,
+      customerName: orders.customerName, phone: orders.phone, address: orders.address, postcode: orders.postcode, total: orders.total, payment: orders.payment, refunded: orders.refunded,
       createdAt: orders.createdAt, confirmedBy: orders.confirmedBy, acceptedAt: orders.acceptedAt, prepMinutes: orders.prepMinutes,
       cancelledBy: orders.cancelledBy, cancelReason: orders.cancelReason, problem: orders.problem, problemSolvedAt: orders.problemSolvedAt,
       hasCode: sql<boolean>`${orders.deliveryCode} <> ''`,

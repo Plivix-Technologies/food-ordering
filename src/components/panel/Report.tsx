@@ -16,7 +16,7 @@ export function Report({ data, period, base, agency }: { data: Data; period: str
     ['Orders', String(data.orders)],
     ['Food sales', gbp(data.food - data.discount)],
     ['Delivery fees', gbp(data.delivery)],
-    ['Cash taken', gbp(data.total)],
+    ['Order value', gbp(data.total)],
     ...(agency ? ([['Agency commission', gbp(commission)]] as [string, string][]) : []),
   ]
   const cell = 'py-1.5 pr-3'
@@ -53,7 +53,7 @@ export function Report({ data, period, base, agency }: { data: Data; period: str
           <section className="card overflow-x-auto">
             <h2 className="font-semibold">By restaurant</h2>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted"><th className={cell}>Restaurant</th><th className={cell}>Orders</th><th className={cell}>Cash taken</th><th className={cell}>Commission</th></tr></thead>
+              <thead><tr className="text-left text-muted"><th className={cell}>Restaurant</th><th className={cell}>Orders</th><th className={cell}>Order value</th><th className={cell}>Commission</th></tr></thead>
               <tbody>
                 {shops.rows.map((r) => <tr key={r.id} className="border-t border-line"><td className={cell}>{r.name}</td><td className={cell}>{r.orders}</td><td className={cell}>{gbp(r.total)}</td><td className={cell}>{gbp(r.commission)}</td></tr>)}
               </tbody>

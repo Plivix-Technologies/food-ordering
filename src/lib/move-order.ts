@@ -1,5 +1,6 @@
 import { and, eq, lt, sql } from 'drizzle-orm'
 import { db, orders } from '../db'
+import { tellCustomer } from './mail'
 import { AUTO_FORWARD_AFTER, canMove, type Status } from './flow'
 
 type Extra = Partial<Pick<typeof orders.$inferInsert, 'confirmedBy' | 'prepMinutes' | 'cancelledBy' | 'cancelReason'>>
@@ -18,6 +19,7 @@ export async function move(id: number, from: string, to: Status, extra: Extra = 
     .set({ status: to, ...stamp, ...extra })
     .where(and(eq(orders.id, id), eq(orders.status, from as Status), restaurantId ? eq(orders.restaurantId, restaurantId) : undefined))
     .returning({ id: orders.id })
+  if (moved.length && (to === 'preparing' || to === 'ready' || to === 'delivered' || to === 'cancelled')) tellCustomer(id, to)
   return moved.length > 0
 }
 

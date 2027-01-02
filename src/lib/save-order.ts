@@ -12,12 +12,16 @@ export async function saveOrder(order: {
   wantedAt?: string
   fulfilment: Fulfilment
   requestId: string
+  // With card payment on, the order waits until it is paid.
+  card?: boolean
 }) {
   const { restaurant, customer, priced } = order
   const [row] = await db
     .insert(orders)
     .values({
       source: 'web',
+      email: customer.email,
+      ...(order.card ? { status: 'unpaid' as const, payment: 'card' as const } : {}),
       fulfilment: order.fulfilment,
       code: code(),
       deliveryCode: String(randomInt(10_000)).padStart(4, '0'),

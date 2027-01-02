@@ -52,7 +52,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
         <p className={row}><span>Food</span><span>{gbp(order.subtotal)}</span></p>
         {order.discount > 0 && <p className={row}><span>Discount</span><span>-{gbp(order.discount)}</span></p>}
         {order.fulfilment === 'delivery' && <p className={row}><span>Delivery fee</span><span>{gbp(order.deliveryFee)}</span></p>}
-        <p className={`${row} mt-1 text-base font-extrabold`}><span>CASH TO COLLECT</span><span className="shrink-0">{gbp(order.total)}</span></p>
+        <p className={`${row} mt-1 text-base font-extrabold`}><span>{order.payment === 'card' ? 'PAID ONLINE' : 'CASH TO COLLECT'}</span><span className="shrink-0">{gbp(order.total)}</span></p>
         <div className={rule} />
         <p className="text-center">Thank you</p>
       </main>

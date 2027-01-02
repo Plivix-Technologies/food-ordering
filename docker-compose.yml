@@ -35,6 +35,11 @@ services:
     environment:
       SEED_DEMO: 'true'
       APP_URL: ${APP_URL:-https://food.plivix.tech}
+      # Card payment turns on when both Stripe values are set; email when both mail values are set.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       # Makes the first admin account, only while no admin exists. Set both in the server's environment.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

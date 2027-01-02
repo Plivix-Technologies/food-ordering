@@ -43,11 +43,11 @@ test('tidies UK postcodes', () => {
 })
 
 test('reads customer details and reports the first problem', () => {
-  const good = { name: ' Ali ', phone: '07400123456', address: '5 Oak Street, Manchester', postcode: 'M1 4BT' }
+  const good = { name: ' Ali ', phone: '07400123456', email: 'ali@example.com', address: '5 Oak Street, Manchester', postcode: 'M1 4BT' }
   const ok = readCustomer(good)
   assert.ok('customer' in ok)
   assert.equal(ok.customer.name, 'Ali')
-  for (const bad of [{ name: '' }, { phone: '1' }, { address: 'x' }, { postcode: 'zz' }]) assert.ok('error' in readCustomer({ ...good, ...bad }))
+  for (const bad of [{ name: '' }, { phone: '1' }, { email: 'ali@' }, { address: 'x' }, { postcode: 'zz' }]) assert.ok('error' in readCustomer({ ...good, ...bad }))
   assert.ok('error' in readCustomer(null))
 })
 
@@ -58,7 +58,7 @@ test('works out commission on the food total', () => {
 })
 
 test('collection needs no address or delivery fee, and keeps the platform minimum', () => {
-  const r = readCustomer({ name: 'Ali', phone: '07400123456', address: 'ignored street 12', postcode: 'M1 4BT' }, 'collection')
+  const r = readCustomer({ name: 'Ali', phone: '07400123456', email: 'ali@example.com', address: 'ignored street 12', postcode: 'M1 4BT' }, 'collection')
   assert.ok('customer' in r)
   assert.equal(r.customer.address, '')
   assert.equal(r.customer.postcode, '')

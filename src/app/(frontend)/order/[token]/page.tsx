@@ -2,9 +2,10 @@ import { eq } from 'drizzle-orm'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Check, X } from '@phosphor-icons/react/dist/ssr'
+import { Check, CreditCard, X } from '@phosphor-icons/react/dist/ssr'
 import { ActionForm } from '@/components/panel/ActionForm'
 import { OrderAgain } from '@/components/OrderAgain'
+import { PaidCart } from '@/components/PaidCart'
 import { RefreshStatus } from '@/components/RefreshStatus'
 import { ReviewForm } from '@/components/ReviewForm'
 import { Stars } from '@/components/Stars'
@@ -13,7 +14,8 @@ import { customerCanCancel, isFinished } from '@/lib/flow'
 import { getHome } from '@/lib/data'
 import { gbp } from '@/lib/money'
 import { TIME_ZONE } from '@/lib/hours'
-import { cancelOrder, reportProblem } from './actions'
+import { checkReturn } from '@/lib/payments'
+import { cancelOrder, payNow, reportProblem } from './actions'
 
 // The link holds a secret token: keep it out of search engines and referrer headers.
 export const metadata: Metadata = { title: 'Your order', robots: { index: false }, referrer: 'no-referrer' }
@@ -27,9 +29,12 @@ const stepsFor = (pickUp: boolean, minutes: number | null) =>
     ['delivered', pickUp ? 'Collected' : 'Delivered', 'Enjoy your meal.'],
   ] as const
 
-export default async function OrderPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ session?: string }> }) {
   const { token } = await params
+  const { session } = await searchParams
   if (!/^[0-9a-f-]{36}$/.test(token)) notFound()
+  // Back from Stripe: confirm the payment now, in case its own message is still on the way.
+  if (session) await checkReturn(session)
   const [[found], home] = await Promise.all([
     db.select({ order: orders, restaurant: restaurants.name, slug: restaurants.slug, address: restaurants.address }).from(orders).innerJoin(restaurants, eq(restaurants.id, orders.restaurantId)).where(eq(orders.token, token)),
     getHome(),
@@ -41,23 +46,35 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   const steps = stepsFor(pickUp, order.prepMinutes)
 
   const cancelled = order.status === 'cancelled'
+  const card = order.payment === 'card'
+  const unpaid = order.status === 'unpaid'
   const at = steps.findIndex(([value]) => value === order.status)
   const placed = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(order.createdAt)
 
   return (
     <div className="mx-auto max-w-xl px-4 pb-6 pt-2 sm:px-6">
       {!isFinished(order.status) && <RefreshStatus />}
+      {order.paidAt && <PaidCart token={token} />}
       <div className="rounded-2xl bg-card p-4 text-center">
         <span className={`mx-auto grid size-11 place-items-center rounded-full ${cancelled ? 'bg-card2 text-flame' : 'bg-red text-white'}`}>
-          {cancelled ? <X size={22} weight="bold" aria-hidden /> : <Check size={22} weight="bold" aria-hidden />}
+          {cancelled ? <X size={22} weight="bold" aria-hidden /> : unpaid ? <CreditCard size={22} weight="bold" aria-hidden /> : <Check size={22} weight="bold" aria-hidden />}
         </span>
-        <h1 className="mt-2 text-2xl">{cancelled ? 'Order cancelled' : order.status === 'new' ? 'Thank you, your order is in' : steps[at][1]}</h1>
+        <h1 className="mt-2 text-2xl">{cancelled ? 'Order cancelled' : unpaid ? 'Payment needed' : order.status === 'new' ? 'Thank you, your order is in' : steps[at][1]}</h1>
         <p className="text-sm text-fog">Order <strong className="text-snow">{order.code}</strong>, placed {placed}</p>
-        {cancelled && order.cancelledBy === 'restaurant' && <p className="mt-1 text-sm">The restaurant could not take this order: {order.cancelReason.toLowerCase()}. You have not been charged.</p>}
+        {cancelled && order.cancelledBy === 'restaurant' && <p className="mt-1 text-sm">The restaurant could not take this order: {order.cancelReason.toLowerCase()}. {order.paidAt ? 'We will arrange your refund.' : 'You have not been charged.'}</p>}
+        {cancelled && order.cancelledBy !== 'restaurant' && order.paidAt && <p className="mt-1 text-sm">We will arrange your refund.</p>}
+        {unpaid && (
+          <form action={payNow} className="mt-2">
+            <input type="hidden" name="token" value={token} />
+            <p className="text-sm text-fog">Your order is sent to the restaurant once you pay.</p>
+            <button className="mt-2 rounded-full bg-red px-5 py-2 font-extrabold text-white hover:bg-red-deep">Pay {gbp(order.total)}</button>
+          </form>
+        )}
+        {order.refunded > 0 && <p className="mt-1 text-sm font-bold">Refunded {gbp(order.refunded)}.</p>}
         {!isFinished(order.status) && order.deliveryCode && (
           <p className="mx-auto mt-3 max-w-sm rounded-xl bg-card2 px-3 py-2 text-sm">Your code is <strong className="text-xl tracking-widest">{order.deliveryCode}</strong><span className="block text-fog">Give it to the {pickUp ? 'restaurant when you collect' : 'driver when your food arrives'}.</span></p>
         )}
-        {!cancelled && (
+        {!cancelled && !unpaid && (
           <ol className="mx-auto mt-3 max-w-sm space-y-2 text-left">
             {steps.map(([value, title, text], i) => (
               <li key={value} className={`flex gap-3 ${i <= at ? '' : 'opacity-40'}`}>
@@ -79,7 +96,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
         <dl className="space-y-1 border-t border-white/10 pt-2">
           {order.discount > 0 && <div className="flex justify-between text-sm text-flame"><dt>Offer discount</dt><dd>-{gbp(order.discount)}</dd></div>}
           {!pickUp && <div className="flex justify-between text-sm"><dt>Delivery fee</dt><dd>{gbp(order.deliveryFee)}</dd></div>}
-          <div className="flex justify-between text-lg font-extrabold"><dt>{pickUp ? 'Pay on collection' : 'Pay in cash'}</dt><dd>{gbp(order.total)}</dd></div>
+          <div className="flex justify-between text-lg font-extrabold"><dt>{card ? (order.paidAt ? 'Paid by card' : 'To pay by card') : pickUp ? 'Pay on collection' : 'Pay in cash'}</dt><dd>{gbp(order.total)}</dd></div>
         </dl>
         {order.wantedAt && <p className="mt-2 text-sm font-bold">{pickUp ? 'Collection' : 'Delivery'} wanted at {order.wantedAt}</p>}
         <p className="mt-2 text-sm text-fog">
@@ -101,7 +118,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
         </ActionForm>
       )}
 
-      {order.status !== 'new' && !cancelled && (
+      {order.status !== 'new' && !unpaid && !cancelled && (
         <div className="mt-3 rounded-2xl bg-card p-4 text-sm">
           {order.problem && !order.problemSolvedAt ? (
             <p>Thank you. We have your report and will be in touch.</p>

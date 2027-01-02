@@ -40,6 +40,7 @@ export const restaurants = pgTable('restaurants', {
   // A new commission that starts only when the restaurant signs for it.
   pendingCommissionType: text('pending_commission_type', { enum: ['percent', 'fixed'] }),
   pendingCommissionValue: integer('pending_commission_value'),
+  stripeAccountId: text('stripe_account_id').notNull().default(''),
   createdAt: created(),
   updatedAt: updated(),
 })
@@ -143,7 +144,7 @@ export const orders = pgTable(
     requestId: text('request_id').notNull().unique(),
     // A restaurant with orders cannot be deleted: the money record must stay.
     restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'restrict' }),
-    status: text('status', { enum: ['new', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled'] }).notNull().default('new'),
+    status: text('status', { enum: ['unpaid', 'new', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled'] }).notNull().default('new'),
     source: text('source', { enum: ['web', 'call'] }).notNull(),
     fulfilment: text('fulfilment', { enum: ['delivery', 'collection'] }).notNull().default('delivery'),
     paymentMethod: text('payment_method', { enum: ['cash', 'card'] }).notNull().default('cash'),
@@ -174,11 +175,41 @@ export const orders = pgTable(
     problemAt: at('problem_at'),
     problemSolvedAt: at('problem_solved_at'),
     deliveredAt: at('delivered_at'),
+    email: text('email').notNull().default(''),
+    // Card payment. An order waits as 'unpaid' until Stripe confirms the money.
+    payment: text('payment', { enum: ['cash', 'card'] }).notNull().default('cash'),
+    paidAt: at('paid_at'),
+    stripeSession: text('stripe_session').notNull().default(''),
+    stripePayment: text('stripe_payment').notNull().default(''),
+    // Stripe sends the restaurant its share at once.
+    transferred: boolean('transferred').notNull().default(false),
+    cardFee: integer('card_fee').notNull().default(0),
+    restaurantFee: integer('restaurant_fee').notNull().default(0),
+    refunded: integer('refunded').notNull().default(0),
     createdAt: created(),
     updatedAt: updated(),
   },
   (t) => [index().on(t.restaurantId, t.status)],
 )
+
+export const refunds = pgTable('refunds', {
+  id: serial('id').primaryKey(),
+  orderId: integer('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
+  amount: integer('amount').notNull(),
+  // Whether the restaurant's share was taken back as well.
+  reverse: boolean('reverse').notNull().default(true),
+  byName: text('by_name').notNull(),
+  stripeId: text('stripe_id').notNull().default(''),
+  createdAt: created(),
+})
+
+// One-time sign-in codes for customers who want to see their past orders.
+export const loginCodes = pgTable('login_codes', {
+  email: text('email').primaryKey(),
+  codeHash: text('code_hash').notNull(),
+  expiresAt: at('expires_at').notNull(),
+  attempts: integer('attempts').notNull().default(0),
+})
 
 export const reviews = pgTable(
   'reviews',

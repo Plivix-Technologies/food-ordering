@@ -1,6 +1,7 @@
 import { HandCoins, Moped, UserCircle } from '@phosphor-icons/react/dist/ssr'
 import { Picture } from '@/components/Picture'
 import { getHome, picture } from '@/lib/data'
+import { stripeOn } from '@/lib/stripe'
 
 /* The "How it works" band, on the home page and on its own page. */
 export async function HowItWorks({ page = false }: { page?: boolean }) {
@@ -16,8 +17,8 @@ export async function HowItWorks({ page = false }: { page?: boolean }) {
           <ul className="mt-4 grid gap-3 sm:grid-cols-3">
             {([
               [Moped, 'Delivery or collection', 'Delivered by the restaurant, or pick it up.'],
-              [HandCoins, 'Pay in cash', 'When it arrives, or when you collect.'],
-              [UserCircle, 'No account', 'Just your name and phone number.'],
+              [HandCoins, stripeOn() ? 'Pay online' : 'Pay in cash', stripeOn() ? 'Securely by card when you order.' : 'When it arrives, or when you collect.'],
+              [UserCircle, 'No account needed', 'Just your name, phone and email.'],
             ] as const).map(([Icon, title, text]) => (
               <li key={title} className="flex items-start gap-2 sm:block">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-red text-white"><Icon size={18} weight="fill" aria-hidden /></span>

@@ -16,6 +16,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         { label: 'Restaurants', href: '/admin/restaurants', icon: 'restaurants' },
         { label: 'Reports', href: '/admin/reports', icon: 'reports' },
         { label: 'Reviews', href: '/admin/reviews', icon: 'reviews' },
+        { label: 'Payments', href: '/admin/payments', icon: 'payments' },
+        { label: 'Statements', href: '/admin/statements', icon: 'statements' },
         { label: 'Agreement', href: '/admin/agreement', icon: 'agreement' },
         { label: 'Cuisines', href: '/admin/cuisines', icon: 'cuisines' },
         { label: 'Website', href: '/admin/website', icon: 'website' },

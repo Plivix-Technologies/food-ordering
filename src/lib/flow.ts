@@ -1,7 +1,9 @@
-export type Status = 'new' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
+export type Status = 'unpaid' | 'new' | 'confirmed' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
 
 // new: waiting for the agency. confirmed: with the restaurant. ready: on the way, or waiting to be collected.
 const moves: Record<Status, Status[]> = {
+  // Only a payment moves an unpaid order.
+  unpaid: [],
   new: ['confirmed', 'cancelled'],
   confirmed: ['preparing', 'cancelled'],
   preparing: ['ready', 'cancelled'],

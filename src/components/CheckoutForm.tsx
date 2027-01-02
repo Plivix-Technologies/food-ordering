@@ -15,7 +15,7 @@ import { FulfilmentToggle } from './FulfilmentToggle'
 import { Picture } from './Picture'
 
 type Item = { id: number; name: string; price: number; section: string; image: { src: string; alt: string } | null; options: DishOptions }
-type Props = { name: string; postcodes: string; ranged: boolean; slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; phone: string; slots: string[] }
+type Props = { name: string; postcodes: string; ranged: boolean; slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; phone: string; slots: string[]; card: boolean }
 
 const stored = <T,>(key: string, empty: T): T => {
   try {
@@ -27,7 +27,7 @@ const stored = <T,>(key: string, empty: T): T => {
 // randomUUID needs HTTPS; getRandomValues also works on plain http during development.
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, phone: restaurantPhone, slots }: Props) {
+export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, phone: restaurantPhone, slots, card }: Props) {
   const [fulfilment, setFulfilment] = useFulfilment(restaurantId, collection)
   const pickUp = fulfilment === 'collection'
   const router = useRouter()
@@ -107,7 +107,7 @@ export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, re
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const customer = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>
-    const found = Object.fromEntries((pickUp ? ['name', 'phone'] : ['name', 'phone', 'address', 'postcode']).map((f) => [f, check(f, customer[f] ?? '')]))
+    const found = Object.fromEntries((pickUp ? ['name', 'phone', 'email'] : ['name', 'phone', 'email', 'address', 'postcode']).map((f) => [f, check(f, customer[f] ?? '')]))
     setErrors(found)
     setProblem(null)
     const first = Object.keys(found).find((f) => found[f])
@@ -125,15 +125,17 @@ export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, re
       }
       try {
         const { name, phone, address = saved.address, postcode = saved.postcode } = customer
-        localStorage.setItem('delivery-details', JSON.stringify({ name, phone, address, postcode }))
-        emptyCarts(localStorage)
+        localStorage.setItem('delivery-details', JSON.stringify({ name, phone, email: customer.email, address, postcode }))
+        if (result.card) localStorage.setItem('pay-token', result.token)
+        else emptyCarts(localStorage)
         localStorage.setItem('last-order', JSON.stringify({ token: result.token, slug, restaurant: restaurantName, at: Date.now() }))
         sessionStorage.removeItem('checkout-draft')
         window.dispatchEvent(new Event('cart-change'))
       } catch {
         // The order is placed; storage is only a convenience.
       }
-      router.push(`/order/${result.token}`)
+      if (result.payUrl) window.location.assign(result.payUrl)
+      else router.push(`/order/${result.token}`)
     } catch {
       setProblem({ error: 'The order did not go through. Check your internet connection and try again.' })
       setSending(false)
@@ -156,6 +158,10 @@ export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, re
         <label className="block font-bold">Phone number
           <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="07400 123456" defaultValue={saved.phone} {...describe('phone')} className={`${field} ${border('phone')} font-normal`} />
           {message('phone') ?? <span className="mt-1 block text-xs font-normal text-fog">The restaurant calls this number if needed.</span>}
+        </label>
+        <label className="block font-bold sm:col-span-2">Email
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" required placeholder="you@example.com" defaultValue={saved.email} {...describe('email')} className={`${field} ${border('email')} font-normal`} />
+          {message('email') ?? <span className="mt-1 block text-xs font-normal text-fog">Your order updates go here.</span>}
         </label>
         {!pickUp && (
           <>
@@ -182,7 +188,9 @@ export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, re
         </label>
         <p className="flex items-center gap-2 rounded-xl bg-card2 px-3 py-2 text-sm sm:col-span-2">
           <HandCoins size={22} weight="duotone" className="shrink-0" aria-hidden />
-          <span><strong>{pickUp ? 'Pay on collection' : 'Cash on delivery'}.</strong> {pickUp ? `Collect from ${address || 'the restaurant'}.` : 'Pay when your food arrives.'}</span>
+          {card
+            ? <span><strong>Pay online by card.</strong> You pay on Stripe&apos;s secure page after this step.{pickUp ? ` Collect from ${address || 'the restaurant'}.` : ''}</span>
+            : <span><strong>{pickUp ? 'Pay on collection' : 'Cash on delivery'}.</strong> {pickUp ? `Collect from ${address || 'the restaurant'}.` : 'Pay when your food arrives.'}</span>}
         </p>
       </fieldset>
 
@@ -205,7 +213,7 @@ export function CheckoutForm({ name: restaurantName, postcodes, ranged, slug, re
         <p role="alert" className="mt-2 text-sm font-bold text-flame empty:hidden">{(!problem?.field || problem.field === 'prices' || problem.field === 'wantedAt' ? problem?.error : '') || blocked}</p>
         <p className="mt-2 text-xs text-fog">Have a food allergy? Please call the restaurant before you order{restaurantPhone ? <>: <a href={`tel:${restaurantPhone}`} className="font-bold text-flame">{restaurantPhone}</a></> : ''}.</p>
         <button type="submit" disabled={sending || Boolean(blocked)} className="mt-2 w-full rounded-full bg-red text-white py-2.5 font-extrabold hover:bg-red-deep disabled:bg-card2 disabled:text-fog">
-          {sending ? 'Placing your order…' : 'Place order'}
+          {sending ? 'Placing your order…' : card ? 'Continue to payment' : 'Place order'}
         </button>
       </aside>
     </form>

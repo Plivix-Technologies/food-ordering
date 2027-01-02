@@ -8,9 +8,12 @@ import { isOpen, timeSlots } from '@/lib/hours'
 import { tooMany } from '@/lib/limit'
 import { locate } from '@/lib/locate'
 import { normalizePostcode, priceOrder, readCustomer, readFulfilment, rulesFor } from '@/lib/order'
+import { tellCustomer } from '@/lib/mail'
+import { paymentPage } from '@/lib/payments'
 import { saveOrder } from '@/lib/save-order'
+import { stripeOn } from '@/lib/stripe'
 
-export type PlaceOrderResult = { token: string } | { error: string; field?: string }
+export type PlaceOrderResult = { token: string; card?: boolean; payUrl?: string } | { error: string; field?: string }
 
 // What is wrong with delivering to this postcode, or '' when nothing is known against it.
 async function areaProblem(restaurant: typeof restaurants.$inferSelect, postcode: string) {
@@ -40,8 +43,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const { customer } = read
 
   // Pressing the button twice, or retrying on a bad connection, must not make two orders.
-  const [existing] = await db.select({ token: orders.token }).from(orders).where(eq(orders.requestId, requestId))
-  if (existing) return { token: existing.token }
+  const [existing] = await db.select({ id: orders.id, token: orders.token, status: orders.status }).from(orders).where(eq(orders.requestId, requestId))
+  if (existing) return existing.status === 'unpaid' ? pay(existing) : { token: existing.token }
 
   const [restaurant] = await db.select().from(restaurants).where(and(eq(restaurants.slug, slug), eq(restaurants.published, true)))
   if (!restaurant) return { error: 'This restaurant is not taking orders.' }
@@ -66,6 +69,19 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { error: 'Too many orders in a short time. Wait a few minutes, or call us.' }
   }
 
-  const order = await saveOrder({ restaurant, customer, priced, fulfilment, requestId, wantedAt })
+  const card = stripeOn()
+  const order = await saveOrder({ restaurant, customer, priced, fulfilment, requestId, wantedAt, card })
+  if (card) return pay(order)
+  tellCustomer(order.id, 'placed')
   return { token: order.token }
+}
+
+// If the payment page cannot be opened now, the order page offers it again.
+async function pay(order: { id: number; token: string }): Promise<PlaceOrderResult> {
+  try {
+    return { token: order.token, card: true, payUrl: (await paymentPage(order.id)) || undefined }
+  } catch (error) {
+    console.error('Payment page failed:', (error as Error).message)
+    return { token: order.token, card: true }
+  }
 }

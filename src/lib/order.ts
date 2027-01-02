@@ -12,7 +12,7 @@ export const hasOptions = (o?: DishOptions | null) => Boolean(o && (o.sizes.leng
 
 export type MenuLine = { id: number; name: string; price: number; available?: boolean | null; options?: DishOptions | null }
 export type OrderLine = { itemId: number; name: string; price: number; quantity: number; size?: string; extras?: string[]; options?: string }
-export type Customer = { name: string; phone: string; address: string; postcode: string; note: string }
+export type Customer = { name: string; phone: string; address: string; postcode: string; note: string; email: string }
 export type Rules = { deliveryFee: number; minimumOrder: number }
 
 export type Fulfilment = 'delivery' | 'collection'
@@ -129,6 +129,7 @@ export function fieldProblem(field: keyof Customer, value: string): string {
   if (field === 'phone') return normalizePhone(text.slice(0, 25)) ? '' : 'Enter a phone number we can call, for example 07400 123456.'
   if (field === 'address') return text.length < 8 ? 'Enter the full delivery address, with house number and street.' : ''
   if (field === 'postcode') return normalizePostcode(text.slice(0, 12)) ? '' : 'Enter a UK postcode, for example M1 4BT.'
+  if (field === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text) && text.length <= 120 ? '' : 'Enter your email address, so we can send you updates.'
   return ''
 }
 
@@ -136,7 +137,7 @@ export function readCustomer(input: unknown, fulfilment: Fulfilment = 'delivery'
   const data = (input ?? {}) as Record<string, unknown>
   const text = (key: string, max: number) => (typeof data[key] === 'string' ? (data[key] as string).trim().slice(0, max) : '')
   // A collection order needs no address.
-  const needed: (keyof Customer)[] = fulfilment === 'collection' ? ['name', 'phone'] : ['name', 'phone', 'address', 'postcode']
+  const needed: (keyof Customer)[] = fulfilment === 'collection' ? ['name', 'phone', 'email'] : ['name', 'phone', 'email', 'address', 'postcode']
   for (const field of needed) {
     const error = fieldProblem(field, text(field, 300))
     if (error) return { error, field }
@@ -149,6 +150,7 @@ export function readCustomer(input: unknown, fulfilment: Fulfilment = 'delivery'
       address: delivery ? text('address', 300) : '',
       postcode: delivery ? normalizePostcode(text('postcode', 12))! : '',
       note: text('note', 300),
+      email: text('email', 120).toLowerCase(),
     },
   }
 }

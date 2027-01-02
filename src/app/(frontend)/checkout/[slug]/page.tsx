@@ -5,6 +5,7 @@ import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
 import { CheckoutForm } from '@/components/CheckoutForm'
 import { getMenu } from '@/lib/data'
 import { isOpen, timeSlots } from '@/lib/hours'
+import { stripeOn } from '@/lib/stripe'
 
 export const metadata: Metadata = { title: 'Checkout', robots: { index: false } }
 
@@ -22,6 +23,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
       <h1 className="mt-1 text-2xl">Checkout <span className="text-base font-medium text-fog">{r.name}</span></h1>
       <CheckoutForm
         slug={slug}
+        card={stripeOn()}
         name={r.name}
         postcodes={r.postcodes}
         ranged={Boolean(r.rangeMiles)}

@@ -33,7 +33,7 @@ export function OrderRow({ order, desk, children }: { order: OrderRowData; desk?
         {order.cancelledBy ? <p className="mt-1 text-xs font-semibold text-brand">{order.cancelledBy === 'restaurant' ? `Rejected by the restaurant: ${order.cancelReason}` : `Cancelled by the ${order.cancelledBy}`}</p> : null}
         {order.problem ? <p className={`mt-1 rounded-lg px-2 py-1 ${order.problemSolvedAt ? 'bg-line' : 'bg-brand text-white'}`}>{order.problemSolvedAt ? 'Resolved' : 'Problem'}: {order.problem}</p> : null}
       </div>
-      <p className="font-semibold lg:text-right" title="Cash to take">{gbp(order.total)}</p>
+      <p className="font-semibold lg:text-right">{gbp(order.total)}<span className={`block text-xs font-medium ${order.payment === 'card' ? 'text-ok' : 'text-muted'}`}>{order.refunded ? 'Refunded' : order.payment === 'card' ? 'Paid online' : 'Cash'}</span></p>
       <div className="flex flex-wrap items-center justify-end gap-2 lg:min-w-52">
         {wait ? <span className={`chip whitespace-nowrap ${late ? 'bg-brand text-white' : 'bg-line'}`}>{wait.text}</span> : null}
         {readyBy ? <span className="chip whitespace-nowrap bg-line">Ready by {readyBy}</span> : null}

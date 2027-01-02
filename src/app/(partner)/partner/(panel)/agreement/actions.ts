@@ -7,6 +7,7 @@ import type { FormState } from '@/components/panel/ActionForm'
 import { db, restaurants, signatures } from '@/db'
 import { sameTerms, offeredTerms } from '@/lib/agreement'
 import { agreementFor } from '@/lib/agreement-data'
+import { sendMail } from '@/lib/mail'
 import { formText } from '@/lib/forms'
 import { requirePartner } from '@/lib/partner'
 
@@ -34,6 +35,8 @@ export async function signAgreement(form: FormData): Promise<FormState> {
     return true
   })
   if (!done) return { error: changedMessage }
+  // Each side gets its copy by email as well, once email is set up.
+  for (const to of [account.email, process.env.MAIL_FROM ?? '']) void sendMail(to, `Signed agreement: ${restaurant.name}`, `${now.body}\n\nSigned by ${signerName}, ${signerRole}, ${account.email}.`)
   revalidatePath('/partner', 'layout')
   return { ok: 'Signed. Your copy is listed below.' }
 }
