@@ -12,7 +12,6 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       signOut={signOut}
       nav={[
         { label: 'Orders', href: '/orders', icon: 'orders' },
-        { label: 'Phone order', href: '/orders/new', icon: 'phone' },
       ]}
     >
       {children}

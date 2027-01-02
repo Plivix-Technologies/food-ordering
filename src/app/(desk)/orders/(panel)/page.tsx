@@ -1,4 +1,3 @@
-import { Plus } from '@phosphor-icons/react/dist/ssr'
 import Link from 'next/link'
 import { OrderAlert } from '@/components/orders/OrderAlert'
 import { OrderRow } from '@/components/orders/OrderRow'
@@ -38,7 +37,6 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
     <>
       <PageHead title="Orders" note="This screen updates by itself.">
         <OrderAlert waiting={alert.waiting} newest={alert.newest} idleTitle="Order desk" keepAlive={keepSignedIn} />
-        <Link href="/orders/new" className="btn btn-brand h-9"><Plus size={16} aria-hidden />Phone order</Link>
       </PageHead>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

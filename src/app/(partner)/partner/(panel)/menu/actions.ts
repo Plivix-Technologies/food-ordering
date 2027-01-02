@@ -5,7 +5,6 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { FormState } from '@/components/panel/ActionForm'
 import { categories, db, dishes } from '@/db'
-import { ALLERGENS } from '@/lib/allergens'
 import { parsePounds } from '@/lib/money'
 import { parseOptionLines } from '@/lib/order'
 import { requirePartner } from '@/lib/partner'
@@ -73,7 +72,6 @@ export async function saveDish(form: FormData): Promise<FormState> {
   // With sizes, the dish shows the cheapest one.
   const price = sizes.length ? Math.min(...sizes.map((s) => s.price)) : parsePounds(form.get('price'))
   if (price === null) return { error: 'Enter the price in pounds, for example 4.50.' }
-  const allergens = ALLERGENS.filter((a) => form.getAll('allergen').includes(a))
   const [category] = await db.select().from(categories).where(and(eq(categories.id, id(form.get('categoryId'))), eq(categories.restaurantId, restaurant.id)))
   if (!category) return { error: 'Choose a category.' }
 
@@ -87,7 +85,6 @@ export async function saveDish(form: FormData): Promise<FormState> {
     name,
     price,
     options: { sizes, extras },
-    allergens,
     categoryId: category.id,
     description: text(form, 'description', 300),
     available: form.get('available') === 'on',

@@ -30,7 +30,7 @@ export const restaurants = pgTable('restaurants', {
   availability: text('availability', { enum: ['auto', 'open', 'closed'] }).notNull().default('auto'),
   // Percent: basis points (1250 = 12.5%). Fixed: pence.
   commissionType: text('commission_type', { enum: ['percent', 'fixed'] }).notNull().default('percent'),
-  commissionValue: integer('commission_value').notNull().default(0),
+  commissionValue: integer('commission_value').notNull().default(1000),
   createdAt: created(),
   updatedAt: updated(),
 })

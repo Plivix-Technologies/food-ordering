@@ -50,6 +50,6 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { error: 'Too many orders in a short time. Wait a few minutes, or call us.' }
   }
 
-  const order = await saveOrder({ restaurant, customer, priced, source: 'web', fulfilment, requestId, wantedAt })
+  const order = await saveOrder({ restaurant, customer, priced, fulfilment, requestId, wantedAt })
   return { token: order.token }
 }

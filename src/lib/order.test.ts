@@ -91,17 +91,6 @@ test('refuses a missing or unknown size or extra, and the same choice twice', ()
   for (const lines of bad) assert.ok('error' in priceOrder([...menu, pizza], lines, rules), JSON.stringify(lines))
 })
 
-test('takes an offer off the food, not off delivery, once the food reaches its minimum', () => {
-  const offer = { offerPercent: 10, offerMinimum: 2000 }
-  const small = priceOrder(menu, [{ id: 1, quantity: 1 }], { ...rules, ...offer })
-  assert.ok('lines' in small)
-  assert.equal(small.discount, 0)
-  const big = priceOrder(menu, [{ id: 1, quantity: 2 }], { ...rules, ...offer })
-  assert.ok('lines' in big)
-  assert.equal(big.discount, 370)
-  assert.equal(big.total, 3700 - 370 + 150)
-})
-
 test('a cart key keeps the choices, and an old plain key still works', () => {
   assert.equal(lineKey(4), '4')
   assert.equal(lineKey(4, 'Large', ['Olives', 'Cheese']), lineKey(4, 'Large', ['Cheese', 'Olives']))

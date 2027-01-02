@@ -12,7 +12,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
   const { slug } = await params
   const menu = await getMenu(slug)
   if (!menu) notFound()
-  const { restaurant: r, sections } = menu
+  const { restaurant: r, sections, phone } = menu
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-6 pt-1 sm:px-6">
@@ -30,8 +30,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ slug:
         open={isOpen(r)}
         collection={r.collection}
         address={r.address}
-        offerPercent={r.offerPercent}
-        offerMinimum={r.offerMinimum}
+        phone={phone}
         slots={timeSlots(r)}
         items={sections.flatMap((s) => s.items.filter((i) => i.available).map((i) => ({ id: i.id, name: i.name, price: i.price, section: s.name, image: i.image, options: i.options })))}
       />

@@ -9,13 +9,13 @@ import { art } from '@/lib/art'
 import { emptyCarts } from '@/lib/cart'
 import { gbp } from '@/lib/money'
 import { delivers, readDistrict } from '@/lib/browse'
-import { cartLines, type Customer, discountFor, type DishOptions, fieldProblem } from '@/lib/order'
+import { cartLines, type Customer, type DishOptions, fieldProblem } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
 import { FulfilmentToggle } from './FulfilmentToggle'
 import { Picture } from './Picture'
 
 type Item = { id: number; name: string; price: number; section: string; image: { src: string; alt: string } | null; options: DishOptions }
-type Props = { name: string; postcodes: string; slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; offerPercent: number; offerMinimum: number; slots: string[] }
+type Props = { name: string; postcodes: string; slug: string; restaurantId: number; deliveryFee: number; minimumOrder: number; open: boolean; items: Item[]; collection: boolean; address: string; phone: string; slots: string[] }
 
 const stored = <T,>(key: string, empty: T): T => {
   try {
@@ -27,7 +27,7 @@ const stored = <T,>(key: string, empty: T): T => {
 // randomUUID needs HTTPS; getRandomValues also works on plain http during development.
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, offerPercent, offerMinimum, slots }: Props) {
+export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurantId, deliveryFee, minimumOrder, open, items, collection, address, phone: restaurantPhone, slots }: Props) {
   const [fulfilment, setFulfilment] = useFulfilment(restaurantId, collection)
   const pickUp = fulfilment === 'collection'
   const router = useRouter()
@@ -57,9 +57,8 @@ export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurant
 
   const lines = cartLines(cart, items)
   const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0)
-  const discount = discountFor(subtotal, { offerPercent, offerMinimum })
   const fee = pickUp ? 0 : deliveryFee
-  const total = subtotal - discount + fee
+  const total = subtotal + fee
 
   if (lines.length === 0) {
     return (
@@ -151,7 +150,7 @@ export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurant
         </label>
         <label className="block font-bold">Phone number
           <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="07400 123456" defaultValue={saved.phone} {...describe('phone')} className={`${field} ${border('phone')} font-normal`} />
-          {message('phone') ?? <span className="mt-1 block text-xs font-normal text-fog">We call this number to confirm your order.</span>}
+          {message('phone') ?? <span className="mt-1 block text-xs font-normal text-fog">The restaurant calls this number if needed.</span>}
         </label>
         {!pickUp && (
           <>
@@ -195,11 +194,11 @@ export function CheckoutForm({ name: restaurantName, postcodes, slug, restaurant
         </ul>
         <dl className="space-y-1 border-t border-white/10 pt-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{gbp(subtotal)}</dd></div>
-          {discount > 0 && <div className="flex justify-between text-flame"><dt>Offer, {offerPercent}% off</dt><dd>-{gbp(discount)}</dd></div>}
           {!pickUp && <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(fee)}</dd></div>}
           <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-extrabold"><dt>Total</dt><dd>{gbp(total)}</dd></div>
         </dl>
         <p role="alert" className="mt-2 text-sm font-bold text-flame empty:hidden">{(!problem?.field || problem.field === 'prices' || problem.field === 'wantedAt' ? problem?.error : '') || blocked}</p>
+        <p className="mt-2 text-xs text-fog">Have a food allergy? Please call the restaurant before you order{restaurantPhone ? <>: <a href={`tel:${restaurantPhone}`} className="font-bold text-flame">{restaurantPhone}</a></> : ''}.</p>
         <button type="submit" disabled={sending || Boolean(blocked)} className="mt-2 w-full rounded-full bg-red text-white py-2.5 font-extrabold hover:bg-red-deep disabled:bg-card2 disabled:text-fog">
           {sending ? 'Placing your order…' : 'Place order'}
         </button>

@@ -2,7 +2,7 @@ import { and, asc, avg, count, desc, eq } from 'drizzle-orm'
 import { cache } from 'react'
 import { categories, cuisines, db, dishes, restaurantCuisines, orders, restaurants, reviews, settings } from '../db'
 
-/* What the public website may see. Commission and the restaurant's phone never leave this file. */
+/* What the public website may see. Commission never leaves this file. The restaurant's phone is shown only for allergy questions. */
 
 export const picture = (file: string | null | undefined, alt = '') => (file ? { src: `/media/${file}`, alt } : null)
 
@@ -41,12 +41,14 @@ export type PublicRestaurant = Awaited<ReturnType<typeof getRestaurants>>[number
 export async function getMenu(slug: string) {
   const restaurant = (await getRestaurants()).find((r) => r.slug === slug)
   if (!restaurant) return null
-  const [groups, items] = await Promise.all([
+  const [[contact], groups, items] = await Promise.all([
+    db.select({ phone: restaurants.phone }).from(restaurants).where(eq(restaurants.id, restaurant.id)),
     db.select().from(categories).where(eq(categories.restaurantId, restaurant.id)).orderBy(asc(categories.sort), asc(categories.id)),
     db.select().from(dishes).where(eq(dishes.restaurantId, restaurant.id)).orderBy(asc(dishes.createdAt), asc(dishes.id)),
   ])
   return {
     restaurant,
+    phone: contact?.phone ?? '',
     sections: groups
       .map((c) => ({ id: c.id, name: c.name, items: items.filter((i) => i.categoryId === c.id).map((i) => ({ ...i, image: picture(i.image, i.name) })) }))
       .filter((s) => s.items.length > 0),

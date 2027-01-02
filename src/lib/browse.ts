@@ -21,14 +21,13 @@ export function delivers(postcodes: string, district: string): boolean | null {
   return list.length ? list.includes(district) : null
 }
 
-export type Filters = { q?: string; cuisine?: string; open?: string; offers?: string; free?: string; top?: string; collect?: string; sort?: string; postcode?: string }
+export type Filters = { q?: string; cuisine?: string; open?: string; free?: string; top?: string; collect?: string; sort?: string; postcode?: string }
 
 type Listed = {
   name: string
   featured: boolean
   postcodes: string
   collection: boolean
-  offerPercent: number
   deliveryFee: number
   deliveryMinutes: number | null
   rating: { average: string; count: number } | null
@@ -63,7 +62,6 @@ export function browse<T extends Listed>(restaurants: T[], filters: Filters): (T
         (!district || area !== null) &&
         (!filters.cuisine || r.cuisines.some((c) => c.slug === filters.cuisine)) &&
         (!filters.open || isOpen(r)) &&
-        (!filters.offers || r.offerPercent > 0) &&
         (!filters.free || r.deliveryFee === 0) &&
         (!filters.top || stars(r) >= 4) &&
         (!filters.collect || r.collection)

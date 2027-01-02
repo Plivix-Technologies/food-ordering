@@ -14,7 +14,6 @@ export function RestaurantCard({ restaurant: r, note = [] }: { restaurant: Publi
       <div className="relative">
         <Picture reveal image={r.cover} fallback={art(...cuisines, r.name)} className={`slate aspect-[2/1] w-full ${open ? '' : 'grayscale'}`} />
         <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-xs font-bold ${open ? 'bg-leaf text-white' : 'bg-card2 text-snow'}`}>{open ? 'Open now' : 'Closed'}</span>
-        {r.offerPercent > 0 && <span className="absolute right-2 top-2 rounded-full bg-red px-2 py-0.5 text-xs font-bold text-white">{r.offerPercent}% off</span>}
       </div>
       <div className="p-2.5">
         <h3 className="truncate font-bold group-hover:text-flame">{r.name}</h3>

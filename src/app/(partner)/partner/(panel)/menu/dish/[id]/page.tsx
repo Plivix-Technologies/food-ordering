@@ -4,7 +4,6 @@ import { notFound, redirect } from 'next/navigation'
 import { ActionForm } from '@/components/panel/ActionForm'
 import { PageHead } from '@/components/panel/Shell'
 import { categories, db, dishes } from '@/db'
-import { ALLERGENS } from '@/lib/allergens'
 import { poundsInput } from '@/lib/money'
 import { requirePartner } from '@/lib/partner'
 import { deleteDish, saveDish } from '../../actions'
@@ -43,12 +42,6 @@ export default async function DishPage({ params }: { params: Promise<{ id: strin
         <label className="field">Sizes (optional, one per line with its full price)<textarea className="input" name="sizes" rows={3} defaultValue={lines(dish?.options.sizes)} placeholder={'Small 6.50\nLarge 9.50'} /></label>
         <label className="field">Extras (optional, one per line with the added price)<textarea className="input" name="extras" rows={3} defaultValue={lines(dish?.options.extras)} placeholder={'Extra cheese 0.80\nGarlic sauce 0.50'} /></label>
         <p className="text-xs text-muted sm:col-span-2">With sizes, the price box above is ignored and the menu shows the cheapest size.</p>
-        <fieldset className="sm:col-span-2">
-          <legend className="field mb-2">Allergens in this dish</legend>
-          <div className="flex flex-wrap gap-2">
-            {ALLERGENS.map((a) => <label key={a} className="btn"><input type="checkbox" name="allergen" value={a} defaultChecked={dish?.allergens.includes(a)} />{a}</label>)}
-          </div>
-        </fieldset>
         {dish?.image ? (
           <div className="flex items-center gap-3 sm:col-span-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}

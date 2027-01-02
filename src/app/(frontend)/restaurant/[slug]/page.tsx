@@ -12,7 +12,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
   const { slug } = await params
   const menu = await getMenu(slug)
   if (!menu) notFound()
-  const { restaurant: r, sections } = menu
+  const { restaurant: r, sections, phone } = menu
   const open = isOpen(r)
   const [home, reviews] = await Promise.all([getHome(), getReviews(r.id)])
   const cuisines = r.cuisines.map((c) => c.name)
@@ -30,7 +30,6 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
               {r.deliveryMinutes ? <li className="flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1"><Clock size={14} aria-hidden />{r.deliveryMinutes} min</li> : null}
               <li className="flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1"><Moped size={14} aria-hidden />{gbp(r.deliveryFee)} delivery</li>
               <li className="flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1"><Receipt size={14} aria-hidden />{gbp(r.minimumOrder)} delivery minimum</li>
-              {r.offerPercent > 0 && <li className="rounded-full bg-red px-2.5 py-1 text-white">{r.offerPercent}% off{r.offerMinimum ? ` over ${gbp(r.offerMinimum)}` : ''}</li>}
               {r.rating && <li className="flex items-center gap-1 rounded-full bg-card px-2.5 py-1"><Star size={14} weight="fill" aria-hidden />{r.rating.average} ({r.rating.count})</li>}
               {r.collection && <li className="flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1"><ShoppingBag size={14} aria-hidden />Collection available</li>}
             </ul>
@@ -44,8 +43,6 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
         minimumOrder={r.minimumOrder || 0}
         open={open}
         collection={r.collection}
-        offerPercent={r.offerPercent}
-        offerMinimum={r.offerMinimum}
         sections={sections.map((s) => ({
           id: s.id,
           name: s.name,
@@ -57,12 +54,11 @@ export default async function RestaurantPage({ params }: { params: Promise<{ slu
             available: i.available,
             image: i.image,
             options: i.options,
-            allergens: i.allergens,
           })),
         }))}
       />
       <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
-        <p className="text-sm text-fog">Allergies? Check each dish, and call us before ordering if you are not sure{home.orderPhone ? <>: <a href={`tel:${home.orderPhone}`} className="font-bold text-flame">{home.orderPhone}</a></> : ''}.</p>
+        <p className="text-sm text-fog">Have a food allergy? Please call the restaurant before you order{phone || home.orderPhone ? <>: <a href={`tel:${phone || home.orderPhone}`} className="font-bold text-flame">{phone || home.orderPhone}</a></> : ''}.</p>
         {reviews.length > 0 && (
           <section aria-labelledby="reviews" className="mt-4">
             <h2 id="reviews" className="text-xl">Reviews</h2>

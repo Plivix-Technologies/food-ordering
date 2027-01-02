@@ -4,24 +4,20 @@ import { commissionFor, type Customer, type Fulfilment, type OrderLine } from '.
 
 const code = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join('')
 
-/* The one place an order is written, for the website and for phone calls. */
+/* The one place an order is written. */
 export async function saveOrder(order: {
   restaurant: typeof restaurants.$inferSelect
   customer: Customer
-  priced: { lines: OrderLine[]; subtotal: number; discount: number; deliveryFee: number; total: number }
+  priced: { lines: OrderLine[]; subtotal: number; deliveryFee: number; total: number }
   wantedAt?: string
-  source: 'web' | 'call'
   fulfilment: Fulfilment
   requestId: string
 }) {
-  const { restaurant, customer, priced, source } = order
+  const { restaurant, customer, priced } = order
   const [row] = await db
     .insert(orders)
     .values({
-      // A phone order is confirmed while the customer is on the line.
-      status: source === 'call' ? 'confirmed' : 'new',
-      confirmedAt: source === 'call' ? new Date() : null,
-      source,
+      source: 'web',
       fulfilment: order.fulfilment,
       code: code(),
       token: randomUUID(),
@@ -34,11 +30,10 @@ export async function saveOrder(order: {
       note: customer.note,
       items: priced.lines,
       subtotal: priced.subtotal,
-      discount: priced.discount,
       wantedAt: order.wantedAt || '',
       deliveryFee: priced.deliveryFee,
       total: priced.total,
-      commission: commissionFor(restaurant.commissionType, restaurant.commissionValue, priced.subtotal - priced.discount),
+      commission: commissionFor(restaurant.commissionType, restaurant.commissionValue, priced.subtotal),
     })
     .returning()
   return row

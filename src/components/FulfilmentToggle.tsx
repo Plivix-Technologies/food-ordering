@@ -2,7 +2,7 @@
 
 import type { Fulfilment } from '@/lib/order'
 
-/* Delivery or collection. Used on the website (`dark`) and on the phone order form. */
+/* Delivery or collection. `dark` is the website look. */
 export function FulfilmentToggle({ value, onChange, dark }: { value: Fulfilment; onChange: (value: Fulfilment) => void; dark?: boolean }) {
   const option = (key: Fulfilment, label: string) => {
     const on = value === key

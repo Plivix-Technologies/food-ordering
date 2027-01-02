@@ -15,7 +15,6 @@ export function Report({ data, period, base, agency }: { data: Data; period: str
   const stats: [string, string][] = [
     ['Orders', String(data.orders)],
     ['Food sales', gbp(data.food - data.discount)],
-    ['Discounts given', gbp(data.discount)],
     ['Delivery fees', gbp(data.delivery)],
     ['Cash taken', gbp(data.total)],
     ...(agency ? ([['Agency commission', gbp(commission)]] as [string, string][]) : []),
@@ -43,7 +42,7 @@ export function Report({ data, period, base, agency }: { data: Data; period: str
           <ExportLink href={exported('dishes')} label="Dishes CSV" />
         </ListBar>
       )}
-      <dl className="grid grid-cols-2 gap-2 lg:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         {stats.map(([label, value]) => (
           <div key={label} className="card"><dt className="text-sm text-muted">{label}</dt><dd className="text-xl font-semibold">{value}</dd></div>
         ))}
@@ -67,7 +66,7 @@ export function Report({ data, period, base, agency }: { data: Data; period: str
           <section className="card overflow-x-auto">
             <h2 className="font-semibold">Best selling dishes</h2>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-muted"><th className={cell}>Dish</th><th className={cell}>Sold</th><th className={cell}>Sales before discount</th></tr></thead>
+              <thead><tr className="text-left text-muted"><th className={cell}>Dish</th><th className={cell}>Sold</th><th className={cell}>Sales</th></tr></thead>
               <tbody>
                 {dishRows.map((d) => <tr key={d.name} className="border-t border-line"><td className={cell}>{d.name}</td><td className={cell}>{d.quantity}</td><td className={cell}>{gbp(d.sales)}</td></tr>)}
               </tbody>

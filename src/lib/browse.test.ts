@@ -21,7 +21,7 @@ test('a restaurant with no list has an unknown area', () => {
 })
 
 const r = (name: string, extra: Record<string, unknown> = {}) => ({
-  id: name.length, name, featured: false, postcodes: '', collection: false, offerPercent: 0, deliveryFee: 200,
+  id: name.length, name, featured: false, postcodes: '', collection: false, deliveryFee: 200,
   deliveryMinutes: 30 as number | null, rating: null as { average: string; count: number } | null,
   availability: 'open' as const, opensAt: '00:00', closesAt: '00:00', cuisines: [] as { slug: string }[], dishNames: [] as string[], ...extra,
 })
@@ -44,9 +44,8 @@ test('postcode keeps those that deliver or allow collection, unknown areas last'
   assert.deepEqual(found.map((x) => [x.name, x.area]), [['Near', 'delivers'], ['Unknown', 'unknown'], ['Pickup', 'collect']])
 })
 
-test('filters offers, free delivery, rating and collection', () => {
-  const list = [r('A', { offerPercent: 10 }), r('Bb', { deliveryFee: 0 }), r('Ccc', { rating: { average: '4.5', count: 3 } }), r('Dddd', { collection: true })]
-  assert.deepEqual(names(browse(list, { offers: '1' })), ['A'])
+test('filters free delivery, rating and collection', () => {
+  const list = [r('A'), r('Bb', { deliveryFee: 0 }), r('Ccc', { rating: { average: '4.5', count: 3 } }), r('Dddd', { collection: true })]
   assert.deepEqual(names(browse(list, { free: '1' })), ['Bb'])
   assert.deepEqual(names(browse(list, { top: '1' })), ['Ccc'])
   assert.deepEqual(names(browse(list, { collect: '1' })), ['Dddd'])

@@ -7,7 +7,7 @@ import { art } from '@/lib/art'
 import { replaceLine } from '@/lib/cart'
 import { flyToCart } from '@/lib/fly'
 import { gbp } from '@/lib/money'
-import { cartLines, discountFor, type DishOptions, hasOptions } from '@/lib/order'
+import { cartLines, type DishOptions, hasOptions } from '@/lib/order'
 import { useFulfilment } from '@/lib/use-fulfilment'
 import { FulfilmentToggle } from './FulfilmentToggle'
 import { OptionPicker, type Chosen, type Pickable } from './OptionPicker'
@@ -16,13 +16,13 @@ import { Picture } from './Picture'
 export type MenuSection = {
   id: number
   name: string
-  items: { id: number; name: string; description: string; price: number; available: boolean; image: { src: string; alt: string } | null; options: DishOptions; allergens: string[] }[]
+  items: { id: number; name: string; description: string; price: number; available: boolean; image: { src: string; alt: string } | null; options: DishOptions }[]
 }
 
-type Props = { slug: string; restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean; collection: boolean; offerPercent: number; offerMinimum: number }
+type Props = { slug: string; restaurantId: number; sections: MenuSection[]; deliveryFee: number; minimumOrder: number; open: boolean; collection: boolean}
 
 
-export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, open, collection, offerPercent, offerMinimum }: Props) {
+export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, open, collection }: Props) {
   const [picking, setPicking] = useState<{ dish: Pickable; key?: string; chosen?: Chosen } | null>(null)
   const [removed, setRemoved] = useState<{ key: string; quantity: number; name: string } | null>(null)
   const [said, setSaid] = useState('')
@@ -112,7 +112,6 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
   const lines = cartLines(cart, sections.flatMap((s) => s.items))
   const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0)
   const count = lines.reduce((sum, l) => sum + l.quantity, 0)
-  const discount = discountFor(subtotal, { offerPercent, offerMinimum })
   const visible = sections
     .map((s) => ({ ...s, items: s.items.filter((i) => `${i.name} ${i.description}`.toLowerCase().includes(query.toLowerCase())) }))
     .filter((s) => s.items.length)
@@ -164,7 +163,6 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
                       <h3 className="font-bold leading-snug">{i.name}</h3>
                       <p className="line-clamp-2 text-sm text-fog">{i.description}</p>
                       {i.available && hasOptions(i.options) && <p className="text-xs text-fog">{[i.options.sizes.length > 1 && 'Choose a size', i.options.extras.length > 0 && 'add extras'].filter(Boolean).join(', ').replace(/^add/, 'Add')}</p>}
-                      {i.allergens.length > 0 && <p className="text-xs text-fog">Contains: {i.allergens.join(', ')}</p>}
                       <div className="mt-auto flex items-center justify-between pt-1">
                         <span className="font-extrabold">{i.options.sizes.length > 1 && <span className="text-xs font-medium text-fog">from </span>}{gbp(i.price)}</span>
                         {i.available ? (
@@ -227,11 +225,9 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
               </ul>
               <dl className="space-y-1 border-t border-white/10 pt-2 text-sm">
                 <div className="flex justify-between"><dt>Subtotal</dt><dd>{gbp(subtotal)}</dd></div>
-                {discount > 0 && <div className="flex justify-between text-flame"><dt>Offer, {offerPercent}% off</dt><dd>-{gbp(discount)}</dd></div>}
                 {!pickUp && <div className="flex justify-between"><dt>Delivery fee</dt><dd>{gbp(fee)}</dd></div>}
-                <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-extrabold"><dt>Total</dt><dd>{gbp(subtotal - discount + fee)}</dd></div>
+                <div className="flex justify-between border-t border-white/10 pt-2 text-lg font-extrabold"><dt>Total</dt><dd>{gbp(subtotal + fee)}</dd></div>
               </dl>
-              {offerPercent > 0 && !discount && <p className="mt-2 text-sm text-flame">Add {gbp(offerMinimum - subtotal)} more for {offerPercent}% off.</p>}
               {subtotal < minimum && <p className="mt-2 text-sm text-flame">Add {gbp(minimum - subtotal)} more to reach the minimum order.</p>}
               {!open && <p className="mt-2 text-sm text-flame">This restaurant is closed right now.</p>}
               {open && subtotal >= minimum ? (
@@ -247,7 +243,7 @@ export function Menu({ slug, restaurantId, sections, deliveryFee, minimumOrder, 
       {count > 0 && !cartInView && (
         <a href="#cart" className="fixed inset-x-3 bottom-3 z-20 flex justify-between rounded-full bg-red text-white px-5 py-3 font-extrabold shadow-lg shadow-black/30 lg:hidden">
           <span>View order ({count})</span>
-          <span>{gbp(subtotal - discount + fee)}</span>
+          <span>{gbp(subtotal + fee)}</span>
         </a>
       )}
 

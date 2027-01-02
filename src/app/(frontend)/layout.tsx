@@ -76,7 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </ul>
             </div>
             <div>
-              <h3 className="font-bold">Order by phone</h3>
+              <h3 className="font-bold">Need help?</h3>
               <p className="mt-1.5 text-white/70">{home.orderPhone || 'Order online any time the restaurant is open.'}</p>
             </div>
           </div>

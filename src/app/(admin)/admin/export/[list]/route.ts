@@ -29,7 +29,7 @@ const tables: Record<string, (q: string, days: number) => Promise<Table>> = {
     (await salesReport(days, undefined, true)).restaurants.filter((r) => matches(q, r.name)).map((r) => [r.name, r.orders, pounds(r.total), pounds(r.commission)]),
   ],
   dishes: async (q, days) => [
-    ['Dish', 'Sold', 'Sales before discount (GBP)'],
+    ['Dish', 'Sold', 'Sales (GBP)'],
     (await salesReport(days, undefined, true)).dishes.filter((d) => matches(q, d.name)).map((d) => [d.name, d.quantity, pounds(d.sales)]),
   ],
 }

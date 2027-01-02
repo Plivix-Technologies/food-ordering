@@ -11,21 +11,14 @@ export const hasOptions = (o?: DishOptions | null) => Boolean(o && (o.sizes.leng
 export type MenuLine = { id: number; name: string; price: number; available?: boolean | null; options?: DishOptions | null }
 export type OrderLine = { itemId: number; name: string; price: number; quantity: number; size?: string; extras?: string[]; options?: string }
 export type Customer = { name: string; phone: string; address: string; postcode: string; note: string }
-export type Rules = { deliveryFee: number; minimumOrder: number; offerPercent?: number; offerMinimum?: number }
+export type Rules = { deliveryFee: number; minimumOrder: number }
 
 export type Fulfilment = 'delivery' | 'collection'
 export const readFulfilment = (value: unknown): Fulfilment => (value === 'collection' ? 'collection' : 'delivery')
 
-// Someone picking up their own food pays no delivery fee and has no minimum. An offer counts for both.
-export const rulesFor = (restaurant: Rules, fulfilment: Fulfilment): Rules => {
-  const { deliveryFee, minimumOrder, offerPercent, offerMinimum } = restaurant
-  const offer = offerPercent ? { offerPercent, offerMinimum: offerMinimum || 0 } : {}
-  return fulfilment === 'collection' ? { deliveryFee: 0, minimumOrder: 0, ...offer } : { deliveryFee, minimumOrder, ...offer }
-}
-
-// Money off the food, never off delivery.
-export const discountFor = (subtotal: number, rules: { offerPercent?: number; offerMinimum?: number }) =>
-  rules.offerPercent && subtotal >= (rules.offerMinimum || 0) ? Math.round((subtotal * rules.offerPercent) / 100) : 0
+// Someone picking up their own food pays no delivery fee and has no minimum.
+export const rulesFor = (restaurant: Rules, fulfilment: Fulfilment): Rules =>
+  fulfilment === 'collection' ? { deliveryFee: 0, minimumOrder: 0 } : { deliveryFee: restaurant.deliveryFee, minimumOrder: restaurant.minimumOrder }
 
 // One dish with its size and extras. Extras are sorted, so the order they were ticked in does not matter.
 export const lineKey = (id: number, size = '', extras: string[] = []) => (size || extras.length ? JSON.stringify([id, size, [...extras].sort()]) : String(id))
@@ -89,7 +82,7 @@ export function priceOrder(
   menu: MenuLine[],
   requested: unknown,
   rules: Rules,
-): { error: string } | { lines: OrderLine[]; subtotal: number; discount: number; deliveryFee: number; total: number } {
+): { error: string } | { lines: OrderLine[]; subtotal: number; deliveryFee: number; total: number } {
   if (!Array.isArray(requested) || requested.length === 0 || requested.length > 100) return { error: 'Your order is empty.' }
   const lines: OrderLine[] = []
   const seen = new Set<string>()
@@ -110,8 +103,7 @@ export function priceOrder(
   }
   const subtotal = lines.reduce((sum, l) => sum + l.price * l.quantity, 0)
   if (subtotal < rules.minimumOrder) return { error: `The minimum order is ${gbp(rules.minimumOrder)}.` }
-  const discount = discountFor(subtotal, rules)
-  return { lines, subtotal, discount, deliveryFee: rules.deliveryFee, total: subtotal - discount + rules.deliveryFee }
+  return { lines, subtotal, deliveryFee: rules.deliveryFee, total: subtotal + rules.deliveryFee }
 }
 
 // UK numbers, with or without +44.

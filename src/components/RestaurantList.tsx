@@ -10,7 +10,7 @@ import { normalizePostcode } from '@/lib/order'
 export type { Filters }
 
 const SORTS = [['', 'Recommended'], ['rating', 'Top rated'], ['time', 'Fastest delivery'], ['fee', 'Lowest delivery fee']]
-const TOGGLES = [['open', 'Open now'], ['offers', 'Offers'], ['free', 'Free delivery'], ['top', 'Rated 4+'], ['collect', 'Collection']] as const
+const TOGGLES = [['open', 'Open now'], ['free', 'Free delivery'], ['top', 'Rated 4+'], ['collect', 'Collection']] as const
 const PHOTOS: Record<string, string> = { indian: 'karahi', pakistani: 'biryani', burgers: 'burger', pizza: 'pizza', chinese: 'noodles', grill: 'kabab' }
 
 /* The restaurants with their search, sorting and filters. Filtering always happens on /restaurants. */
