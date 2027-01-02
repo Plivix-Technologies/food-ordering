@@ -20,6 +20,7 @@ export async function saveOrder(order: {
       source: 'web',
       fulfilment: order.fulfilment,
       code: code(),
+      deliveryCode: String(randomInt(10_000)).padStart(4, '0'),
       token: randomUUID(),
       requestId: order.requestId,
       restaurantId: restaurant.id,

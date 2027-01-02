@@ -1,8 +1,10 @@
 'use server'
 
-import { eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
+import type { FormState } from '@/components/panel/ActionForm'
 import { db, orders, reviews } from '@/db'
+import { formText } from '@/lib/forms'
 
 /* Only someone holding the order's secret link can review it, once, after the food has arrived. */
 export async function submitReview(input: unknown): Promise<{ error?: string }> {
@@ -14,6 +16,24 @@ export async function submitReview(input: unknown): Promise<{ error?: string }> 
     .insert(reviews)
     .values({ orderId: order.id, restaurantId: order.restaurantId, rating: rating as number, comment: typeof comment === 'string' ? comment.trim().slice(0, 300) : '' })
     .onConflictDoNothing()
+  revalidatePath(`/order/${token}`)
+  return {}
+}
+
+// The secret token in the link is what proves this is the customer's order.
+export async function cancelOrder(form: FormData): Promise<FormState> {
+  const token = formText(form, 'token', 36)
+  // The status is checked in the same statement, so an order the restaurant has just accepted stays.
+  const done = await db.update(orders).set({ status: 'cancelled', cancelledBy: 'customer' }).where(and(eq(orders.token, token), inArray(orders.status, ['new', 'confirmed']))).returning({ id: orders.id })
+  revalidatePath(`/order/${token}`)
+  return done.length ? {} : { error: 'The restaurant has already started on your order, so it can no longer be cancelled here.' }
+}
+
+export async function reportProblem(form: FormData): Promise<FormState> {
+  const token = formText(form, 'token', 36)
+  const problem = formText(form, 'problem', 500)
+  if (problem.length < 5) return { error: 'Tell us what went wrong.' }
+  await db.update(orders).set({ problem, problemAt: new Date(), problemSolvedAt: null }).where(eq(orders.token, token))
   revalidatePath(`/order/${token}`)
   return {}
 }

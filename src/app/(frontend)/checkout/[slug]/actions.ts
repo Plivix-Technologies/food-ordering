@@ -28,7 +28,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
 
   const [restaurant] = await db.select().from(restaurants).where(and(eq(restaurants.slug, slug), eq(restaurants.published, true)))
   if (!restaurant) return { error: 'This restaurant is not taking orders.' }
-  if (!isOpen(restaurant)) return { error: `${restaurant.name} is closed right now.` }
+  if (!isOpen(restaurant)) return { error: `${restaurant.name} is not taking orders right now.` }
 
   if (fulfilment === 'collection' && !restaurant.collection) return { error: `${restaurant.name} does not offer collection. Choose delivery.` }
 

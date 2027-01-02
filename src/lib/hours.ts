@@ -8,9 +8,11 @@ const minutes = (value: string) => {
 }
 
 export function isOpen(
-  r: { availability?: Availability | null; opensAt?: string | null; closesAt?: string | null },
+  r: { availability?: Availability | null; opensAt?: string | null; closesAt?: string | null; pausedUntil?: Date | null },
   now = new Date(),
 ): boolean {
+  // A restaurant that is too busy pauses new orders for a while.
+  if (r.pausedUntil && now < r.pausedUntil) return false
   if (r.availability === 'open') return true
   if (r.availability === 'closed') return false
   if (!r.opensAt || !r.closesAt) return true
@@ -38,4 +40,10 @@ export function timeSlots(r: Parameters<typeof isOpen>[0], now = new Date()): st
     slots.push(clock.format(t))
   }
   return slots
+}
+
+// Minutes from now until the clock in the UK next shows this time.
+export function minutesUntil(time: string, now = new Date()) {
+  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now)
+  return (minutes(time) - minutes(clock) + 1440) % 1440 || 1440
 }

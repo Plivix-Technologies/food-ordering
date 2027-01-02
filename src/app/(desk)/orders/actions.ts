@@ -1,6 +1,6 @@
 'use server'
 
-import { and, eq } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -9,6 +9,7 @@ import { db, orders } from '@/db'
 import { staffAuth } from '@/lib/auth'
 import { canMove, type Status } from '@/lib/flow'
 import { formId, formText } from '@/lib/forms'
+import { move } from '@/lib/move-order'
 import { signInAs } from '@/lib/sign-in'
 import { requireStaff } from '@/lib/staff'
 
@@ -29,15 +30,22 @@ export async function keepSignedIn() {
 }
 
 export async function moveOrder(form: FormData): Promise<FormState> {
-  await requireStaff()
+  const staff = await requireStaff()
   const id = formId(form.get('id'))
   const to = formText(form, 'to', 20) as Status
   const from = formText(form, 'from', 20)
   if (!id || !canMove(from, to)) return { error: 'Unknown order.' }
-  const stamp = to === 'confirmed' ? { confirmedAt: new Date() } : to === 'delivered' ? { deliveredAt: new Date() } : {}
+  const extra = to === 'confirmed' ? { confirmedBy: staff.name } : to === 'cancelled' ? { cancelledBy: 'agency' as const } : {}
   // Only moves the order if it is still where this screen showed it; someone else may have been quicker.
-  const moved = await db.update(orders).set({ status: to, ...stamp }).where(and(eq(orders.id, id), eq(orders.status, from as Status))).returning({ id: orders.id })
+  const moved = await move(id, from, to, extra)
   revalidatePath('/orders')
-  return moved.length ? {} : { error: 'This order was already changed.' }
+  return moved ? {} : { error: 'This order was already changed.' }
 }
 
+export async function solveProblem(form: FormData): Promise<FormState> {
+  await requireStaff()
+  const id = formId(form.get('id'))
+  if (id) await db.update(orders).set({ problemSolvedAt: new Date() }).where(eq(orders.id, id))
+  revalidatePath('/orders')
+  return {}
+}

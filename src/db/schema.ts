@@ -22,6 +22,7 @@ export const restaurants = pgTable('restaurants', {
   deliveryMinutes: integer('delivery_minutes'),
   // Customers may order and pick up the food themselves.
   collection: boolean('collection').notNull().default(true),
+  pausedUntil: at('paused_until'),
   // Percent off the food once it reaches offerMinimum. 0 means no offer.
   offerPercent: integer('offer_percent').notNull().default(0),
   offerMinimum: integer('offer_minimum').notNull().default(0),
@@ -101,7 +102,7 @@ export const orders = pgTable(
     requestId: text('request_id').notNull().unique(),
     // A restaurant with orders cannot be deleted: the money record must stay.
     restaurantId: integer('restaurant_id').notNull().references(() => restaurants.id, { onDelete: 'restrict' }),
-    status: text('status', { enum: ['new', 'confirmed', 'delivered', 'cancelled'] }).notNull().default('new'),
+    status: text('status', { enum: ['new', 'confirmed', 'preparing', 'ready', 'delivered', 'cancelled'] }).notNull().default('new'),
     source: text('source', { enum: ['web', 'call'] }).notNull(),
     fulfilment: text('fulfilment', { enum: ['delivery', 'collection'] }).notNull().default('delivery'),
     paymentMethod: text('payment_method', { enum: ['cash', 'card'] }).notNull().default('cash'),
@@ -119,6 +120,18 @@ export const orders = pgTable(
     total: integer('total').notNull(),
     commission: integer('commission').notNull(),
     confirmedAt: at('confirmed_at'),
+    // Who sent it to the restaurant: a staff name, or 'auto'.
+    confirmedBy: text('confirmed_by').notNull().default(''),
+    acceptedAt: at('accepted_at'),
+    prepMinutes: integer('prep_minutes'),
+    readyAt: at('ready_at'),
+    cancelledBy: text('cancelled_by', { enum: ['', 'agency', 'restaurant', 'customer'] }).notNull().default(''),
+    cancelReason: text('cancel_reason').notNull().default(''),
+    // The customer reads this out when the food arrives.
+    deliveryCode: text('delivery_code').notNull().default(''),
+    problem: text('problem').notNull().default(''),
+    problemAt: at('problem_at'),
+    problemSolvedAt: at('problem_solved_at'),
     deliveredAt: at('delivered_at'),
     createdAt: created(),
     updatedAt: updated(),

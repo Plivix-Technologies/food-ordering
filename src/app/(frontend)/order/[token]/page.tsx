@@ -3,22 +3,27 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Check, X } from '@phosphor-icons/react/dist/ssr'
+import { ActionForm } from '@/components/panel/ActionForm'
 import { OrderAgain } from '@/components/OrderAgain'
 import { RefreshStatus } from '@/components/RefreshStatus'
 import { ReviewForm } from '@/components/ReviewForm'
 import { Stars } from '@/components/Stars'
 import { db, orders, restaurants, reviews } from '@/db'
+import { customerCanCancel, isFinished } from '@/lib/flow'
 import { getHome } from '@/lib/data'
 import { gbp } from '@/lib/money'
 import { TIME_ZONE } from '@/lib/hours'
+import { cancelOrder, reportProblem } from './actions'
 
 // The link holds a secret token: keep it out of search engines and referrer headers.
 export const metadata: Metadata = { title: 'Your order', robots: { index: false }, referrer: 'no-referrer' }
 
-const stepsFor = (pickUp: boolean) =>
+const stepsFor = (pickUp: boolean, minutes: number | null) =>
   [
-    ['new', 'Order placed', 'We will call you to confirm it.'],
-    ['confirmed', 'Confirmed', pickUp ? 'The restaurant is preparing your food for collection.' : 'The restaurant is preparing your food.'],
+    ['new', 'Order placed', 'Waiting to be confirmed.'],
+    ['confirmed', 'Sent to the restaurant', 'Waiting for the restaurant to accept it.'],
+    ['preparing', 'Preparing', minutes ? `The restaurant expects it to take about ${minutes} minutes.` : 'The restaurant is preparing your food.'],
+    ['ready', pickUp ? 'Ready to collect' : 'On the way', pickUp ? 'Your food is waiting for you.' : 'Your food is on its way.'],
     ['delivered', pickUp ? 'Collected' : 'Delivered', 'Enjoy your meal.'],
   ] as const
 
@@ -33,7 +38,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   const { order } = found
   const [review] = await db.select({ rating: reviews.rating }).from(reviews).where(eq(reviews.orderId, order.id))
   const pickUp = order.fulfilment === 'collection'
-  const steps = stepsFor(pickUp)
+  const steps = stepsFor(pickUp, order.prepMinutes)
 
   const cancelled = order.status === 'cancelled'
   const at = steps.findIndex(([value]) => value === order.status)
@@ -41,13 +46,17 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
 
   return (
     <div className="mx-auto max-w-xl px-4 pb-6 pt-2 sm:px-6">
-      {order.status !== 'delivered' && !cancelled && <RefreshStatus />}
+      {!isFinished(order.status) && <RefreshStatus />}
       <div className="rounded-2xl bg-card p-4 text-center">
         <span className={`mx-auto grid size-11 place-items-center rounded-full ${cancelled ? 'bg-card2 text-flame' : 'bg-red text-white'}`}>
           {cancelled ? <X size={22} weight="bold" aria-hidden /> : <Check size={22} weight="bold" aria-hidden />}
         </span>
         <h1 className="mt-2 text-2xl">{cancelled ? 'Order cancelled' : order.status === 'new' ? 'Thank you, your order is in' : steps[at][1]}</h1>
         <p className="text-sm text-fog">Order <strong className="text-snow">{order.code}</strong>, placed {placed}</p>
+        {cancelled && order.cancelledBy === 'restaurant' && <p className="mt-1 text-sm">The restaurant could not take this order: {order.cancelReason.toLowerCase()}. You have not been charged.</p>}
+        {!isFinished(order.status) && order.deliveryCode && (
+          <p className="mx-auto mt-3 max-w-sm rounded-xl bg-card2 px-3 py-2 text-sm">Your code is <strong className="text-xl tracking-widest">{order.deliveryCode}</strong><span className="block text-fog">Give it to the {pickUp ? 'restaurant when you collect' : 'driver when your food arrives'}.</span></p>
+        )}
         {!cancelled && (
           <ol className="mx-auto mt-3 max-w-sm space-y-2 text-left">
             {steps.map(([value, title, text], i) => (
@@ -85,12 +94,36 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
           {review ? <p className="text-sm">Thank you for your review. <Stars rating={review.rating} /></p> : <ReviewForm token={token} />}
         </div>
       )}
+      {customerCanCancel(order.status) && (
+        <ActionForm action={cancelOrder} confirm="Cancel this order?" className="mt-3 text-center">
+          <input type="hidden" name="token" value={token} />
+          <button className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white">Cancel order</button>
+        </ActionForm>
+      )}
+
+      {order.status !== 'new' && !cancelled && (
+        <div className="mt-3 rounded-2xl bg-card p-4 text-sm">
+          {order.problem && !order.problemSolvedAt ? (
+            <p>Thank you. We have your report and will be in touch.</p>
+          ) : (
+            <details>
+              <summary className="cursor-pointer font-bold">Report a problem</summary>
+              <ActionForm action={reportProblem} className="mt-2 grid gap-2">
+                <input type="hidden" name="token" value={token} />
+                <textarea name="problem" required rows={3} maxLength={500} aria-label="What went wrong?" placeholder="What went wrong?" className="w-full rounded-xl border border-white/10 bg-card2 px-3 py-2 outline-none focus:border-white" />
+                <button className="rounded-full bg-red px-4 py-2 font-bold text-white hover:bg-red-deep">Send</button>
+              </ActionForm>
+            </details>
+          )}
+        </div>
+      )}
+
       <div className="mt-3 text-center">
         <OrderAgain slug={found.slug} />
       </div>
 
       <p className="mt-3 text-center text-sm text-fog">
-        {home.orderPhone ? <>To change or cancel, call <a href={`tel:${home.orderPhone}`} className="font-bold text-flame">{home.orderPhone}</a>. </> : null}
+        {home.orderPhone ? <>Need help? Call <a href={`tel:${home.orderPhone}`} className="font-bold text-flame">{home.orderPhone}</a>. </> : null}
         <Link href="/" className="font-bold text-flame underline">Back to home</Link>
       </p>
     </div>

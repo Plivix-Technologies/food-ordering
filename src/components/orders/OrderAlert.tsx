@@ -5,11 +5,10 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 const REFRESH = 10_000
-const REMIND = 60_000
 const KEEP_ALIVE = 30 * 60_000
 
 /* Keeps the order list fresh and rings while new orders wait. Browsers allow sound only after a click. */
-export function OrderAlert({ waiting, newest, idleTitle = 'Orders', remind = true, keepAlive }: { waiting: number; newest: number; idleTitle?: string; remind?: boolean; keepAlive: () => Promise<unknown> }) {
+export function OrderAlert({ waiting, newest, idleTitle = 'Orders', remind = true, every = 60_000, keepAlive }: { waiting: number; newest: number; idleTitle?: string; remind?: boolean; every?: number; keepAlive: () => Promise<unknown> }) {
   const router = useRouter()
   const audio = useRef<AudioContext | null>(null)
   const seen = useRef(newest)
@@ -51,8 +50,8 @@ export function OrderAlert({ waiting, newest, idleTitle = 'Orders', remind = tru
     document.title = waiting ? `(${waiting}) ${idleTitle}` : idleTitle
     const arrived = newest > seen.current
     seen.current = Math.max(seen.current, newest)
-    if (arrived || (remind && waiting && Date.now() - rang.current > REMIND)) ring()
-  }, [waiting, newest, tick, idleTitle, remind])
+    if (arrived || (remind && waiting && Date.now() - rang.current > every - 1000)) ring()
+  }, [waiting, newest, tick, idleTitle, remind, every])
 
   const toggle = () => {
     if (sound) {

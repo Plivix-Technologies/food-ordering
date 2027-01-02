@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Alerts } from '@/components/orders/Alerts'
 import { OrderAlert } from '@/components/orders/OrderAlert'
 import { OrderRow } from '@/components/orders/OrderRow'
 import { ActionForm } from '@/components/panel/ActionForm'
@@ -9,11 +10,13 @@ import { canMove, type Status } from '@/lib/flow'
 import { formId } from '@/lib/forms'
 import { deskAlert, orderList } from '@/lib/order-list'
 import { requireStaff } from '@/lib/staff'
-import { keepSignedIn, moveOrder } from '../actions'
+import { keepSignedIn, moveOrder, solveProblem } from '../actions'
 
 const tabs: { status: Status; label: string }[] = [
   { status: 'new', label: 'New' },
-  { status: 'confirmed', label: 'Confirmed' },
+  { status: 'confirmed', label: 'With restaurant' },
+  { status: 'preparing', label: 'Preparing' },
+  { status: 'ready', label: 'On the way' },
   { status: 'delivered', label: 'Completed' },
   { status: 'cancelled', label: 'Cancelled' },
 ]
@@ -33,11 +36,18 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
   const href = (s: Status, p = 1) =>
     `/orders?${new URLSearchParams({ status: s, ...(restaurantId ? { restaurant: String(restaurantId) } : {}), ...(q ? { q } : {}), ...(p > 1 ? { page: String(p) } : {}) })}`
 
+  // A stuck order is in one of the first two tabs.
+  const find = (code: string) => `/orders?status=${rows.some((o) => o.code === code) ? status : 'confirmed'}&q=${code}`
+
   return (
     <>
       <PageHead title="Orders" note="This screen updates by itself.">
         <OrderAlert waiting={alert.waiting} newest={alert.newest} idleTitle="Order desk" keepAlive={keepSignedIn} />
       </PageHead>
+
+      <Alerts label="Not accepted after 10 minutes" orders={alert.stuck} href={find} strong />
+      <Alerts label="Rejected by the restaurant" orders={alert.rejected} href={(code) => `/orders?status=cancelled&q=${code}`} strong />
+      <Alerts label="Problem reported" orders={alert.problems} href={(code) => `/orders?status=delivered&q=${code}`} />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <Tabs label="Order status" items={tabs.map((t) => ({ label: t.label, href: href(t.status), count: total(t.status), on: t.status === status, alert: t.status === 'new' }))} />
@@ -61,7 +71,12 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
           {rows.map((o) => (
             <OrderRow key={o.id} order={o} desk>
               {canMove(o.status, 'confirmed') && <Move id={o.id} from={o.status} to="confirmed" label="Confirm" primary />}
+              {canMove(o.status, 'preparing') && <Move id={o.id} from={o.status} to="preparing" label="Mark accepted" />}
+              {canMove(o.status, 'ready') && <Move id={o.id} from={o.status} to="ready" label={o.fulfilment === 'collection' ? 'Ready to collect' : 'On the way'} primary />}
               {canMove(o.status, 'delivered') && <Move id={o.id} from={o.status} to="delivered" label={o.fulfilment === 'collection' ? 'Collected' : 'Delivered'} primary />}
+              {o.problem && !o.problemSolvedAt && (
+                <ActionForm action={solveProblem}><input type="hidden" name="id" value={o.id} /><button className="btn h-9">Resolved</button></ActionForm>
+              )}
               {canMove(o.status, 'cancelled') && <Move id={o.id} from={o.status} to="cancelled" label="Cancel" ask={`Cancel order ${o.code}?`} />}
             </OrderRow>
           ))}

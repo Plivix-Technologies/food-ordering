@@ -29,3 +29,10 @@ test('offers later times only while the restaurant stays open', () => {
   assert.deepEqual(timeSlots(r, new Date('2027-01-05T12:05:00Z')), ['12:45', '13:00', '13:15', '13:30', '13:45'])
   assert.deepEqual(timeSlots({ ...r, availability: 'closed' }, new Date('2027-01-05T12:05:00Z')), [])
 })
+
+test('a paused restaurant takes no orders until the pause ends', () => {
+  const now = new Date('2027-01-02T12:00:00Z')
+  const r = { availability: 'open' as const, pausedUntil: new Date('2027-01-02T12:30:00Z') }
+  assert.equal(isOpen(r, now), false)
+  assert.equal(isOpen(r, new Date('2027-01-02T12:31:00Z')), true)
+})

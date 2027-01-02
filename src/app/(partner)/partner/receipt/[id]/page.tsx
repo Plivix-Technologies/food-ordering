@@ -15,7 +15,7 @@ export default async function Receipt({ params }: { params: Promise<{ id: string
   if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) notFound()
 
   // A restaurant prints only its own orders, and only once they are confirmed.
-  const [order] = await db.select().from(orders).where(and(eq(orders.id, id), eq(orders.restaurantId, restaurant.id), inArray(orders.status, ['confirmed', 'delivered'])))
+  const [order] = await db.select().from(orders).where(and(eq(orders.id, id), eq(orders.restaurantId, restaurant.id), inArray(orders.status, ['confirmed', 'preparing', 'ready', 'delivered'])))
   if (!order) notFound()
 
   const home = await getHome()
